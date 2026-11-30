@@ -461,7 +461,7 @@ function rowHTML(l, o = {}) {
   return `<button class="row" data-id="${esc(l.id)}" data-canal="${l.canal}"${['respondio', 'videollamada', 'cliente'].includes(l.estado) ? ' data-int' : ''}>
     <span class="av">${esc(ini(l.nombre))}</span>
     <span class="m"><b>${esc(l.nombre)}</b><span>${esc(o.what ?? (p.accion || ''))}</span></span>
-    ${o.noPill ? '<span></span>' : `<span class="pill ${l.estado}">${EST[l.estado]}</span>`}
+    ${o.noPill ? '<span></span>' : esTibio(l) ? '<span class="pill" style="background:var(--tib-soft);color:var(--tib-ink)">Tibio</span>' : `<span class="pill ${l.estado}">${EST[l.estado]}</span>`}
     ${o.right ?? whenHTML(p.fecha)}</button>`;
 }
 function bindRows(root) { root.querySelectorAll('.row[data-id]').forEach(b => b.onclick = () => openLead(b.dataset.id, b.dataset.mode)); }
@@ -613,7 +613,7 @@ function viewCanal(canal) {
   let tabs = '', extraK = '';
   if (canal === 'demo_whatsapp') {
     const g = { revisar: L.filter(l => porRevisar(l) && vivo(l)), enviar: L.filter(l => l.estado === 'pendiente' && !porRevisar(l)), enviadas: L.filter(l => vivo(l) && l.estado !== 'pendiente'), cerradas: L.filter(l => !vivo(l)) };
-    const N = { revisar: 'Por revisar', enviar: 'Por enviar', enviadas: 'Enviadas', cerradas: 'Cerradas y descartadas' };
+    const N = { revisar: 'Por revisar', enviar: 'Por enviar', enviadas: 'Enviadas', cerradas: 'Cerradas, tibias y descartadas' };
     tabs = `<div class="seg" id="demotabs">${Object.keys(g).map(k => `<button data-k="${k}" aria-pressed="${UI.demoTab === k}">${N[k]} (${g[k].length})</button>`).join('')}</div>`;
     L = g[UI.demoTab];
     if (UI.demoTab === 'enviar') L.sort((a, b) => (b.detalle.encaje || 0) - (a.detalle.encaje || 0));
