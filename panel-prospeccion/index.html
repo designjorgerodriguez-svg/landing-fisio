@@ -1,0 +1,909 @@
+<title>Prospección Elevation Move</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: barra lateral oscura de pizarra con los canales (cada uno con su color) y mesa de trabajo gris salvia a la derecha; tarjetas planas con borde; fichas en ventana emergente */
+:root{
+  --bg:#ECEFEA; --surface:#FFFFFF; --surface-2:#F2F4F0; --line:#D9DED6; --fg:#1A221F; --muted:#56645D; --faint:#909C95;
+  --rail:#1D2723; --rail-2:#27332E; --rail-fg:#E8EEEA; --rail-muted:#93A39A;
+  --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;
+  --sum:#3D6BF2; --sum-ink:#2B51C4; --sum-soft:#EDF2FF; --sum-2:#B9CCFF;
+  --aud:#8B5CF6; --aud-ink:#6D28D9; --aud-soft:#F3EEFF; --aud-2:#D9C9FD;
+  --demo:#06AED4; --demo-ink:#0E7490; --demo-soft:#E0F6FB; --demo-2:#A5E6F3;
+  --call:#E0409F; --call-ink:#A3196D; --call-soft:#FDE9F4; --call-2:#F6B9DC;
+  --late:#D8463A; --late-soft:#FDECEA; --nope:#EF5350; --nope-soft:#FDE6E6; --nope-ink:#C62828; --int:#F5A524; --int-soft:#FFF3D9; --int-ink:#A16207; --tib:#C2410C; --tib-soft:#FFEDD5; --tib-ink:#9A3412; --vid:#22C55E; --vid-soft:#E1F8E9; --vid-ink:#15803D; --ok:#1E9A61; --ok-soft:#E7F6EE; --warn:#B7791F; --warn-soft:#FFF5E2;
+  --shadow:0 1px 2px rgba(23,27,36,.04),0 8px 24px -14px rgba(23,27,36,.18);
+  --font:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131816; --surface:#1A211E; --surface-2:#212A26; --line:#2D3833; --fg:#E9EFEB; --muted:#A1AFA7; --faint:#6E7C74; --rail:#0E1311; --rail-2:#1A221F;
+  --sum:#7C9BFF; --sum-ink:#A9BDFF; --sum-soft:#1F2740; --sum-2:#3A4A80;
+  --aud:#A28BFF; --aud-ink:#C4B6FF; --aud-soft:#262140; --aud-2:#4B3F86;
+  --demo:#22D3EE; --demo-ink:#A5F3FC; --demo-soft:#0F2F38; --demo-2:#155E75;
+  --call:#F472B6; --call-ink:#FBCFE8; --call-soft:#3A1A2C; --call-2:#831850;
+  --late:#FF7D70; --late-soft:#3A1F1E; --nope:#FF7A78; --nope-soft:#3D1F20; --nope-ink:#FFA9A7; --int:#FFC04D; --int-soft:#3B2F14; --int-ink:#FFD88F; --tib:#F97316; --tib-soft:#3A2214; --tib-ink:#FDBA74; --vid:#4ADE80; --vid-soft:#14331F; --vid-ink:#86EFAC; --ok:#4FD08F; --ok-soft:#163224; --warn:#E8B45C; --warn-soft:#3A2E17;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -14px rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131816; --surface:#1A211E; --surface-2:#212A26; --line:#2D3833; --fg:#E9EFEB; --muted:#A1AFA7; --faint:#6E7C74; --rail:#0E1311; --rail-2:#1A221F;
+  --sum:#7C9BFF; --sum-ink:#A9BDFF; --sum-soft:#1F2740; --sum-2:#3A4A80;
+  --aud:#A28BFF; --aud-ink:#C4B6FF; --aud-soft:#262140; --aud-2:#4B3F86;
+  --demo:#22D3EE; --demo-ink:#A5F3FC; --demo-soft:#0F2F38; --demo-2:#155E75;
+  --call:#F472B6; --call-ink:#FBCFE8; --call-soft:#3A1A2C; --call-2:#831850;
+  --late:#FF7D70; --late-soft:#3A1F1E; --nope:#FF7A78; --nope-soft:#3D1F20; --nope-ink:#FFA9A7; --int:#FFC04D; --int-soft:#3B2F14; --int-ink:#FFD88F; --tib:#F97316; --tib-soft:#3A2214; --tib-ink:#FDBA74; --vid:#4ADE80; --vid-soft:#14331F; --vid-ink:#86EFAC; --ok:#4FD08F; --ok-soft:#163224; --warn:#E8B45C; --warn-soft:#3A2E17;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -14px rgba(0,0,0,.6); color-scheme:dark}
+[data-canal="resumen"],[data-canal="stats"]{--c:var(--sum);--c-ink:var(--sum-ink);--c-soft:var(--sum-soft);--c-2:var(--sum-2)}
+[data-canal="auditoria"]{--c:var(--aud);--c-ink:var(--aud-ink);--c-soft:var(--aud-soft);--c-2:var(--aud-2)}
+[data-canal="demo_whatsapp"]{--c:var(--demo);--c-ink:var(--demo-ink);--c-soft:var(--demo-soft);--c-2:var(--demo-2)}
+[data-canal="llamada"],.callmode{--c:var(--call);--c-ink:var(--call-ink);--c-soft:var(--call-soft);--c-2:var(--call-2)}
+[data-canal="otro"]{--c:var(--muted);--c-ink:var(--fg);--c-soft:var(--surface-2);--c-2:var(--line)}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--c-ink,var(--sum-ink))}
+:focus-visible{outline:2px solid var(--c,var(--sum));outline-offset:2px;border-radius:6px}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+
+/* Barra lateral */
+.side{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;display:flex;flex-direction:column;gap:24px;padding:22px 14px;padding-left:max(14px,env(safe-area-inset-left,0px));background:var(--rail);color:var(--rail-fg)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.brand .mk{width:36px;height:36px;border-radius:50%;background:var(--rail-fg);color:var(--rail);font-family:var(--display);display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.02em}
+.brand b{display:block;font-size:17px;font-family:var(--display);font-weight:700;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--rail-muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.o2{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--rail-2);border:1px solid var(--call)}
+.o2 span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--call)}
+.o2 b{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--rail-fg);user-select:all;white-space:nowrap}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--rail-muted);text-decoration:none;font-weight:500;border:1px solid transparent}
+.nav a .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.nav a .n{margin-left:auto;font-size:11px;font-weight:700;min-width:22px;text-align:center;padding:1px 7px;border-radius:999px;background:var(--c);color:#fff}
+.nav a:hover{background:var(--rail-2);color:var(--rail-fg)}
+.nav a[aria-current="page"]{background:var(--rail-2);color:var(--rail-fg);font-weight:600;border-color:var(--c)}
+.nav .sep{height:1px;background:var(--rail-2);margin:8px 6px}
+.side .foot{margin-top:auto;font-size:12px;color:var(--rail-muted);padding:0 6px;display:flex;flex-direction:column;gap:4px}
+.side .foot b{color:var(--rail-fg);font-weight:600}
+
+/* Área principal */
+main{min-width:0;padding-block:28px 72px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.head>:first-child{margin-right:auto}
+.head h1{margin:0;font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:10px}
+.head h1 .sw{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.head p{margin:2px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h2{margin:0;font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card h2 small{font-size:12px;font-weight:500;color:var(--muted)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* KPIs */
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi span{color:var(--muted);font-size:13px}
+.kpi b{font-family:var(--display);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2}
+.kpi small{color:var(--faint);font-size:12px}
+.kpi.tint{background:var(--c-soft);border-color:transparent;box-shadow:none}
+.kpi.tint b{color:var(--c-ink)}
+.chtile{border-radius:14px;padding:16px 18px;background:var(--c-soft);display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--fg);border:1px solid transparent}
+.chtile:hover{border-color:var(--c-2)}
+.chtile .t{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--c-ink)}
+.chtile .t i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chtile .nums{display:flex;gap:18px;flex-wrap:wrap}
+.chtile .nums div{display:flex;flex-direction:column}
+.chtile .nums b{font-family:var(--display);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.chtile .nums span{font-size:12px;color:var(--muted)}
+.bar{height:6px;border-radius:999px;background:var(--surface);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:999px}
+
+/* Listas */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row:hover{background:var(--surface-2);border-radius:10px}
+.av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px;background:var(--c-soft);color:var(--c-ink);flex:none}
+.row .m{min-width:0;display:flex;flex-direction:column}
+.row .m b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.when{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--surface-2);color:var(--muted);font-variant-numeric:tabular-nums}
+.when.today{background:var(--c-soft);color:var(--c-ink)}
+.when.late{background:var(--late-soft);color:var(--late)}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.pill.pendiente{background:transparent;color:var(--faint);border:1px dashed var(--faint);padding:2px 9px}
+.pill.enviado,.pill.seguimiento_1,.pill.seguimiento_2{background:color-mix(in srgb,#64748B 18%,var(--surface));color:color-mix(in srgb,#475569 80%,var(--fg))}
+.row[data-int]{background:color-mix(in srgb,var(--vid) 9%,var(--surface));border-radius:10px;margin:2px 0;border-top-color:transparent}
+.row[data-int]+.row{border-top-color:transparent}
+.row[data-int]:hover{background:color-mix(in srgb,var(--vid) 15%,var(--surface))}
+.row[data-int] .av{background:var(--vid-soft);color:var(--vid-ink)}
+.pill.respondio{background:var(--int-soft);color:var(--int-ink)}
+.pill.videollamada{background:var(--vid-soft);color:var(--vid-ink)}
+.pill.cliente{background:var(--vid);color:#fff}
+.pill.sent{background:var(--c-soft);color:var(--c-ink)}
+.pill.no,.pill.descartado{background:transparent;color:var(--faint);box-shadow:inset 0 0 0 1px var(--line)}
+.empty{color:var(--muted);padding:6px 0;margin:0}
+.group{display:flex;flex-direction:column;gap:4px}
+.group>h3{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px}
+.group>h3 i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+
+/* Controles */
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--surface-2);border-radius:12px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:9px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--c-ink);box-shadow:var(--shadow)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;color:var(--fg);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.btn.pri:hover{filter:brightness(.95)}
+.btn.soft{background:var(--c-soft);border-color:transparent;color:var(--c-ink)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.wa{background:#25D366;border-color:#25D366;color:#fff;font-weight:700;box-shadow:0 2px 10px rgba(37,211,102,.35)}
+.btn.wa:hover{background:#1ebe5a;border-color:#1ebe5a;filter:none}
+.btn.wa svg{width:16px;height:16px;flex:none}
+.btn.wa.sm svg{width:14px;height:14px}
+input[type=search],input[type=text],input[type=date],select,textarea{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 11px;font-size:13px;min-width:0}
+textarea{width:100%;resize:vertical;min-height:70px;line-height:1.5}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+
+/* Gráficas */
+.cols{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:6px}
+.cols .c{flex:1;display:flex;flex-direction:column-reverse;gap:1px;height:100%;min-width:0;position:relative}
+.cols .c i{display:block;border-radius:3px;min-height:0}
+.cols .c:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:11px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:2}
+.axis{display:flex;justify-content:space-between;color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hb{display:grid;grid-template-columns:minmax(90px,160px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.hb .tr{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:999px;background:var(--c)}
+.hb .v{font-variant-numeric:tabular-nums;font-weight:600;min-width:44px;text-align:right}
+.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.chip.canal{background:var(--c-soft);color:var(--c-ink)}
+.buscar input{min-width:0}
+.kpi.nope{background:var(--nope-soft);border-color:transparent}.kpi.nope b{color:var(--nope-ink)}
+.kpi.int{background:var(--int-soft);border-color:transparent}.kpi.int b{color:var(--int-ink)}
+.kpi.vid{background:var(--vid-soft);border-color:transparent}.kpi.vid b{color:var(--vid-ink)}
+.big3{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.chcard{border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column}
+.chcard header{background:linear-gradient(120deg,var(--c),var(--c-2));color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.chcard header b{font-family:var(--display);font-size:18px;font-weight:700}
+.chcard header span{font-size:13px;font-weight:600;opacity:.95}
+.chcard .in{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.chcard .nums{display:flex;gap:22px;flex-wrap:wrap}
+.chcard .nums div{display:flex;flex-direction:column}
+.chcard .nums b{font-family:var(--display);font-size:30px;line-height:1.1;font-weight:700;color:var(--c-ink);font-variant-numeric:tabular-nums}
+.chcard .nums span{font-size:12px;color:var(--muted)}
+#view[data-canal="stats"] .card[data-canal],#view[data-canal="stats"] .grid[data-canal]>.card{border-top:4px solid var(--c)}
+.seg button[data-canal][aria-pressed="true"]{background:var(--c);color:#fff}
+tr[data-canal] td:first-child{box-shadow:inset 4px 0 0 var(--c)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.stk{display:flex;flex-direction:column;gap:6px}
+.stk .lab{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.stk .lab b{color:var(--fg);font-weight:600}
+.stk .bar{display:flex;height:26px;border-radius:9px;overflow:hidden;background:var(--surface-2)}
+.stk .bar i{display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff;min-width:0;transition:width .3s}
+.stk .bar i.wait{color:var(--muted)}
+.legend2{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}.legend2 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.big3 div{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.big3 b{font-family:var(--display);font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.big3 span{font-size:12px}
+/* Ficha: cabecera con avatar, contacto y pasos en línea */
+.who{display:flex;gap:14px;align-items:center;min-width:0}
+.avbig{width:56px;height:56px;border-radius:16px;background:var(--c);color:#fff;font-family:var(--display);font-size:20px;font-weight:800;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px -8px var(--c)}
+.who .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.contact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border-radius:12px;padding:8px 10px}
+.contact .tel{font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;user-select:all;margin-right:6px}
+.contact .zona{color:var(--muted);font-size:13px;margin-right:auto}
+.stepper{display:flex;overflow-x:auto;padding:4px 0 2px}
+.stepper .st{flex:1;min-width:88px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;background:none;border:0;cursor:pointer;padding:0 4px;color:var(--muted);font-size:12px;font-weight:600;text-align:center;line-height:1.25}
+.stepper .st:disabled{cursor:default}
+.stepper .st::before{content:'';position:absolute;top:13px;left:-50%;right:50%;height:3px;background:var(--surface);z-index:0}
+.stepper .st:first-child::before{display:none}
+.stepper .st.done::before{background:var(--c)}
+.stepper .st i{width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid var(--c-2);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;z-index:1;position:relative;color:var(--c-ink)}
+.stepper .st.done i{background:var(--c);border-color:var(--c);color:#fff}
+.stepper .st.next i{border-color:var(--c);box-shadow:0 0 0 4px var(--c-2)}
+.stepper .st.done,.stepper .st.next{color:var(--fg)}
+.stepper .st small{font-size:11px;color:var(--faint);font-weight:500}
+.box h4{font-family:var(--display);font-size:15px}
+.box h4 .ttl{display:inline-flex;align-items:center;gap:8px}
+.box h4 .ttl::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--c)}
+.box.next{border-left:5px solid var(--c)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{background:var(--surface-2);border-radius:10px;padding:8px 11px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.fact.w{grid-column:1/-1}
+.fact span{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fact b{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.tl{gap:0!important}
+.tl li{gap:12px!important}
+.tl li>span:last-child{position:relative;padding:0 0 14px 18px;border-left:2px solid var(--line)}
+.tl li:last-child>span:last-child{border-left-color:transparent}
+.tl li>span:last-child::before{content:'';position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--surface)}
+.opts button[data-resp="respondio"]{color:var(--int-ink)}.opts button[data-resp="respondio"][aria-pressed="true"]{background:var(--int);border-color:var(--int);color:#3A2500}
+.opts button[data-resp="videollamada"],.opts button[data-resp="cliente"]{color:var(--vid-ink)}.opts button[data-resp="videollamada"][aria-pressed="true"],.opts button[data-resp="cliente"][aria-pressed="true"]{background:var(--vid);border-color:var(--vid);color:#06290F}
+.opts #tibio[aria-pressed="true"]{background:var(--tib)!important;border-color:var(--tib)!important;color:#fff!important}
+.opts button[data-resp="no"]{color:var(--nope-ink)}.opts button[data-resp="no"][aria-pressed="true"]{background:var(--nope);border-color:var(--nope);color:#fff}
+.said{margin:0;padding:10px 14px;border-radius:12px;font-size:14px;border-left:4px solid var(--c);background:var(--c-soft)}
+.said.no{border-color:var(--nope);background:var(--nope-soft)}.said.respondio{border-color:var(--int);background:var(--int-soft)}.said.videollamada,.said.cliente{border-color:var(--vid);background:var(--vid-soft)}
+.tl .nt{display:block;margin-top:3px;padding:6px 10px;border-radius:8px;background:var(--surface-2);color:var(--fg);font-size:13px}
+.btn.nope{color:var(--nope-ink);border-color:var(--nope-soft)}.btn.nope:hover{background:var(--nope-soft)}
+.pill.no{color:var(--nope-ink);box-shadow:none;background:var(--nope-soft)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap}
+th{border-top:0;font-size:12px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+
+/* Ficha */
+dialog{border:0;padding:0;border-radius:16px;background:var(--bg);color:var(--fg);width:min(1040px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(18,20,26,.5)}
+.fhead{background:var(--c-soft);padding:20px 24px 16px;display:flex;flex-direction:column;gap:12px}
+.fhead .top{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.fhead h3{margin:0;font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.01em}
+.fhead .sub{display:flex;gap:6px 14px;flex-wrap:wrap;color:var(--muted);font-size:13px;align-items:center}
+.fhead .sub .tel{font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;user-select:all}
+.chip{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface);color:var(--c-ink)}
+.x{border:0;background:var(--surface);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:18px;line-height:1;color:var(--muted)}
+.modes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modes .mode{border:1px solid transparent;background:var(--surface);padding:8px 16px;border-radius:10px;font-weight:700;cursor:pointer;color:var(--muted)}
+.modes .mode[aria-pressed="true"]{color:var(--fg);border-color:var(--line);box-shadow:var(--shadow)}
+.modes .mode.call{background:var(--call);color:#fff}
+.modes .mode.call[aria-pressed="true"]{box-shadow:0 0 0 3px var(--call-2)}
+.fbody{padding:20px 24px 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.fcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.box h4{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.box.next{border-color:var(--c-2);box-shadow:0 0 0 3px var(--c-soft)}
+.box.next .act{font-size:16px;font-weight:700}
+.msg{white-space:pre-wrap;background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:13.5px;margin:0;border-left:3px solid var(--c)}
+.steps{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:6px 0}
+.steps .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0;color:#fff;font-size:12px;font-weight:800}
+.steps li.done .ck{background:var(--c);border-color:var(--c)}
+.steps li.done .lab{color:var(--fg)}
+.steps .lab{color:var(--muted);font-weight:500}
+.steps .d{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.steps li.nextstep .lab{color:var(--c-ink);font-weight:700}
+.kv{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:7px 12px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.quote{font-style:italic;color:var(--muted)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.tl li{display:grid;grid-template-columns:70px 1fr;gap:10px}
+.tl .d{color:var(--faint);font-variant-numeric:tabular-nums}
+.note{background:var(--warn-soft);border-radius:10px;padding:9px 12px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.note small{color:var(--muted);font-size:11px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;color:var(--muted)}
+.opts button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.callmode .fbody{background:var(--call-soft)}
+.callmode .fhead{background:var(--call-2)}
+.bigtel{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--call-ink);user-select:all}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hint{font-size:12px;color:var(--faint)}
+.undo{display:flex;gap:8px}
+.ubtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
+.ubtn span{font-size:20px;line-height:1}
+.ubtn:hover:not(:disabled){border-color:var(--fg)}
+.ubtn:disabled{opacity:.4;cursor:default}
+.undobar{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.undobar .ubtn{border-color:transparent}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:50}
+details summary{cursor:pointer;font-weight:600;color:var(--muted)}
+
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;height:auto;flex-direction:row;align-items:center;gap:8px;padding:10px max(12px,env(safe-area-inset-left,0px));overflow-x:auto;z-index:5;border-right:0;border-bottom:1px solid var(--line)}
+  .brand span,.brand div,.side .foot,.nav .sep{display:none}
+  .o2{flex-direction:row;align-items:center;gap:8px;padding:6px 12px;flex:none}.o2 b{font-size:17px}
+  .nav{flex-direction:row}
+  .nav a{white-space:nowrap}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .g3,.g2e,.fbody{grid-template-columns:1fr}
+}
+@media (max-width:520px){.g4{grid-template-columns:1fr 1fr}.row{grid-template-columns:auto minmax(0,1fr) auto}.row .pill{display:none}.fields{grid-template-columns:1fr}.hb{grid-template-columns:90px minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="mk">EM</span><div><b>Prospección</b><span>Elevation Move</span></div></div>
+    <div class="o2" title="Tu línea O2, desde la que se envía y se llama"><span>Mi O2</span><b>689 93 47 58</b></div>
+    <nav class="nav" id="nav">
+      <a href="#resumen" data-canal="resumen"><span class="dot"></span>Resumen<span class="n" id="n-resumen"></span></a>
+      <div class="sep"></div>
+      <a href="#auditorias" data-canal="auditoria"><span class="dot"></span>Auditorías en vídeo<span class="n" id="n-auditoria"></span></a>
+      <a href="#demo" data-canal="demo_whatsapp"><span class="dot"></span>Demo por WhatsApp<span class="n" id="n-demo_whatsapp"></span></a>
+      <a href="#llamadas" data-canal="llamada"><span class="dot"></span>Llamadas en frío<span class="n" id="n-llamada"></span></a>
+      <div class="sep"></div>
+      <a href="#estadisticas" data-canal="stats"><span class="dot"></span>Estadísticas</a>
+    </nav>
+    <div class="foot"><span>Datos del <b id="f-act">-</b></span><span>Fuera del panel por ahora: email, Instagram y Meta Ads</span></div>
+  </aside>
+  <main id="view" data-canal="resumen"><p class="empty">Cargando los leads…</p></main>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ---------- Constantes ----------
+const EST = { pendiente: 'Pendiente', enviado: 'Enviado', seguimiento_1: 'Seguimiento 1', seguimiento_2: 'Seguimiento 2', respondio: 'Respondió', videollamada: 'Videollamada', cliente: 'Cliente', no: 'No', descartado: 'Descartado' };
+const CONTACTADOS = ['enviado', 'seguimiento_1', 'seguimiento_2', 'respondio', 'videollamada', 'cliente', 'no'];
+const RESP = ['respondio', 'videollamada', 'cliente'];
+const NOMBRE = { auditoria: 'Auditorías en vídeo', demo_whatsapp: 'Demo por WhatsApp', llamada: 'Llamadas en frío' };
+const CANALES = ['auditoria', 'demo_whatsapp', 'llamada'];
+const PASOS = {
+  auditoria: [['guion', 'Guion preparado'], ['grabado', 'Auditoría grabada'], ['video', 'Vídeo montado'], ['envio', 'Vídeo enviado'], ['seg1', 'Seguimiento 1 enviado'], ['seg2', 'Mensaje de cierre enviado']],
+  demo_whatsapp: [['revision', 'Mensaje revisado'], ['m1', 'Mensaje 1 enviado'], ['m2', 'Enlace de la demo enviado'], ['seg1', 'Seguimiento enviado'], ['toque', 'Toque tras el enlace']],
+  llamada: [['ll1', 'Intento 1'], ['ll2', 'Intento 2'], ['ll3', 'Intento 3'], ['wa', 'WhatsApp tras 3 intentos'], ['video', 'Videollamada cerrada']],
+  otro: [['contacto', 'Primer contacto'], ['seg1', 'Seguimiento 1'], ['seg2', 'Seguimiento 2']]
+};
+const PLANT_PASO = { aud_seg1: 'seg1', aud_cierre: 'seg2', demo_m1: 'm1', demo_m2: 'm2', demo_seg1: 'seg1', demo_toque: 'toque', llamada_wa: 'wa' };
+const RESPUESTAS = { respondio: 'Ha respondido, interesado', videollamada: 'Videollamada agendada', no: 'No le interesa', cliente: 'Cliente' };
+const RES_LL = { no_coge: 'No coge', buzon: 'Buzón', otra_persona: 'Lo coge otra persona', recepcion: 'Recepción: nombre y hora', me_llaman: 'Me llaman ellos', volver: 'Volver a llamar', interesado: 'Interesado, sin fecha', videollamada: 'Videollamada', no_interesa: 'No le interesa' };
+// Un intento puede tener varios resultados; manda el de más peso
+const PRIO_LL = ['videollamada', 'interesado', 'no_interesa', 'me_llaman', 'volver', 'recepcion', 'otra_persona', 'buzon', 'no_coge'];
+const resDe = i => (i.resultados && i.resultados.length ? i.resultados : [i.resultado]).filter(Boolean);
+const principal = arr => PRIO_LL.find(k => arr.includes(k)) || arr[0];
+const resTxt = i => resDe(i).map(k => RES_LL[k] || k).join(' y ');
+const notaInt = (c, k) => (c.intentos[k] && c.intentos[k].nota) || (k === c.intentos.length - 1 ? c.nota || '' : '');
+const coge = i => resDe(i).some(k => !['no_coge', 'buzon'].includes(k));
+
+let D = null, db = null, MARCAS = {}, NOTAS = [], CALLS = {};
+const UI = { filtro: {}, q: {}, demoTab: 'enviar', statsCanal: 'todos' };
+
+// ---------- Utilidades ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const fmt = f => { if (!f) return ''; const [, m, d] = f.slice(0, 10).split('-'); return DIAS[new Date(f.slice(0, 10) + 'T12:00:00Z').getUTCDay()] + ' ' + (+d) + '/' + (+m); };
+const corto = f => { if (!f) return ''; const [, m, d] = f.slice(0, 10).split('-'); return (+d) + '/' + (+m); };
+function lab(fecha, n) { const d = new Date(fecha + 'T12:00:00Z'); let k = 0; while (k < n) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w && w !== 6) k++; } return d.toISOString().slice(0, 10); }
+function finde(f) { const d = new Date(f + 'T12:00:00Z'); const w = d.getUTCDay(); if (w === 6) d.setUTCDate(d.getUTCDate() + 2); else if (w === 0) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+const pct = (a, b) => b ? Math.round(a * 100 / b) : null;
+const pctT = (a, b) => b ? Math.round(a * 100 / b) + ' %' : 'sin datos';
+const ini = n => String(n || '?').replace(/^(clínica|clinica|fisioterapia|centro)\s+/i, '').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+const httpsOk = u => /^https:\/\//.test(u || '');
+const digits = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 9) d = '34' + d; return d; };
+const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.23-9.43 9.44-9.43a9.37 9.37 0 0 1 6.67 2.77 9.37 9.37 0 0 1 2.76 6.67c0 5.2-4.23 9.43-9.43 9.43zm8.03-17.46A11.27 11.27 0 0 0 12.05.72C5.8.72.7 5.8.7 12.05c0 2 .52 3.95 1.52 5.67L.6 23.28l5.7-1.5a11.3 11.3 0 0 0 5.75 1.47h.01c6.25 0 11.34-5.09 11.34-11.34 0-3.03-1.18-5.88-3.32-8.02z"/></svg>';
+const waLink = (num, text) => { const d = digits(num); return d ? 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : '') : ''; };
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2400); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copiado'); } catch { toast('No se ha podido copiar: selecciona el texto y usa Ctrl+C'); } }
+
+// ---------- Estado combinado: JSON + lo que se marca en el panel ----------
+function pasosDe(l) {
+  const p = { ...((l.detalle && l.detalle.pasos) || {}) };
+  if (l.canal === 'llamada') { const c = CALLS[l.id]; (c && c.intentos || []).slice(0, 3).forEach((i, k) => p['ll' + (k + 1)] = i.f); if (c && c.resultado === 'videollamada') p.video = c.intentos[c.intentos.length - 1].f; }
+  const m = MARCAS[l.id]; if (m && m.pasos) for (const [k, v] of Object.entries(m.pasos)) { if (v) p[k] = v; else delete p[k]; }
+  return p;
+}
+function lead(base) {
+  const l = { ...base, detalle: { ...(base.detalle || {}) }, historial: [...(base.historial || [])] };
+  const m = MARCAS[l.id] || {}; const P = pasosDe(l); l.pasos = P; const h = hoy();
+  if (l.canal === 'demo_whatsapp') {
+    if (m.decision !== undefined) l.detalle.decision = m.decision;
+    if (m.mensajeFinal) l.detalle.mensaje1 = m.mensajeFinal;
+    if (m.notaRevision !== undefined) l.detalle.notaRevision = m.notaRevision;
+  }
+  const NOMP = Object.fromEntries((PASOS[l.canal] || PASOS.otro));
+  if (m.pasos) for (const [k, v] of Object.entries(m.pasos)) if (v && !l.historial.some(x => x.f === v && x.t === NOMP[k])) l.historial.push({ f: v, t: NOMP[k] || k });
+  if (l.canal === 'llamada' && CALLS[l.id]) {
+    const c = CALLS[l.id]; l.detalle = { ...l.detalle, ...c };
+    (c.intentos || []).forEach((i, k) => { const nt = notaInt(c, k); l.historial.push({ f: i.f, t: 'Llamada' + (i.h ? ' a las ' + i.h : '') + ': ' + resTxt(i), nota: nt }); });
+  }
+  l.historial.sort((a, b) => (a.f || '') < (b.f || '') ? -1 : 1);
+  const tocado = !!(m.pasos && Object.keys(m.pasos).length) || m.decision !== undefined || (l.canal === 'llamada' && CALLS[l.id]);
+  if (m.respuesta && m.respuesta.estado) {
+    const r = m.respuesta; l.estado = r.estado;
+    l.historial.push({ f: r.fecha, t: RESPUESTAS[r.estado] || r.estado, nota: r.texto ? '«' + r.texto + '»' : '' }); l.dijo = r.texto || '';
+    if (r.estado === 'respondio') l.proxima = l.canal === 'demo_whatsapp' && !P.m2 ? { accion: 'Mandar el enlace de la demo', fecha: r.fecha, plantilla: 'demo_m2' } : { accion: 'Contestar y proponer una videollamada de 20 min', fecha: r.fecha, plantilla: null };
+    else if (r.estado === 'videollamada') l.proxima = { accion: 'Videollamada' + (r.fechaVideo ? ' el ' + fmt(r.fechaVideo) : '') + ': confirmar por WhatsApp el día antes', fecha: r.fechaVideo || r.fecha, plantilla: null };
+    else l.proxima = null;
+    if (l.canal === 'demo_whatsapp' && r.estado === 'respondio' && P.m2) l.proxima = P.toque ? null : { accion: 'Mirar si ha probado la demo; si no, toque suave', fecha: finde(lab(P.m2, 2)), plantilla: 'demo_toque' };
+  } else if (tocado) {
+    if (l.canal === 'auditoria') {
+      if (P.seg2) {
+        // Tras el cierre queda abierto 5 días por si contesta; se cierra solo pasado ese plazo o cuando Jorge lo cierra a mano
+        const fc = new Date(P.seg2 + 'T12:00:00Z'); fc.setUTCDate(fc.getUTCDate() + 5); const cierre = fc.toISOString().slice(0, 10);
+        if (m.cerrada || h >= cierre) { l.estado = 'no'; l.proxima = null; l.historial.push({ f: m.cerrada || cierre, t: m.cerrada ? 'Cerrada a mano tras el cierre' : 'Cerrada sola: 5 días sin contestar al cierre' }); }
+        else { l.estado = 'seguimiento_2'; l.proxima = { accion: 'Esperando por si contesta al cierre. Si contesta, marca su respuesta abajo. Se cierra sola el ' + fmt(cierre) + ' o cuando la cierres tú', fecha: cierre, plantilla: null, cierre: true }; }
+      }
+      else if (P.seg1) { l.estado = 'seguimiento_1'; l.proxima = { accion: 'Mensaje de cierre si no ha contestado', fecha: lab(P.seg1, 3), plantilla: 'aud_cierre' }; }
+      else if (P.envio) { l.estado = 'enviado'; l.proxima = { accion: 'Seguimiento 1 por WhatsApp', fecha: lab(P.envio, 3), plantilla: 'aud_seg1' }; }
+      else { l.estado = 'pendiente'; l.proxima = { accion: P.video ? 'Enviar el vídeo por WhatsApp desde el O2' : P.grabado ? 'Montar el vídeo' : 'Preparar y grabar la auditoría', fecha: h, plantilla: null }; }
+    } else if (l.canal === 'demo_whatsapp') {
+      const d = l.detalle.decision;
+      if (d === 'descartada') { l.estado = 'descartado'; l.proxima = null; }
+      else if (P.seg1 || P.toque) { l.estado = P.m2 ? 'respondio' : 'seguimiento_1'; l.proxima = null; }
+      else if (P.m2) { l.estado = 'respondio'; l.proxima = { accion: 'Mirar si ha probado la demo; si no, toque suave', fecha: finde(lab(P.m2, 2)), plantilla: 'demo_toque' }; }
+      else if (P.m1) { l.estado = 'enviado'; l.proxima = { accion: 'Seguimiento si no ha contestado', fecha: lab(P.m1, 3), plantilla: 'demo_seg1' }; }
+      else if (d === 'aprobada' || d === 'corregida') { l.estado = 'pendiente'; l.proxima = { accion: 'Enviar el mensaje 1 desde el O2', fecha: h, plantilla: 'demo_m1' }; }
+      else { l.estado = 'pendiente'; l.proxima = { accion: 'Revisar el primer mensaje', fecha: h, plantilla: null }; }
+    } else if (l.canal === 'llamada') {
+      const c = CALLS[l.id] || {}; const r = c.resultado; const n = (c.intentos || []).length;
+      l.estado = r === 'videollamada' ? 'videollamada' : r === 'no_interesa' ? 'no' : r === 'interesado' ? 'respondio' : n ? 'enviado' : 'pendiente';
+      l.proxima = r === 'me_llaman' ? { accion: 'Quedaron en llamarte' + (c.responsable ? ' (' + c.responsable + ')' : '') + '. Si no lo han hecho, volver a llamar', fecha: c.volverFecha || lab(c.intentos[n - 1].f, 2), plantilla: null }
+        : r === 'volver' || r === 'recepcion' || r === 'otra_persona' ? { accion: 'Volver a llamar' + (c.responsable ? ' y preguntar por ' + c.responsable : '') + (c.mejorHora ? ' (' + c.mejorHora + ')' : ''), fecha: c.volverFecha || lab(c.intentos[n - 1].f, 1), plantilla: null }
+        : (r === 'no_coge' || r === 'buzon') ? (n >= 3 ? (P.wa ? null : { accion: 'Tres intentos sin respuesta: WhatsApp si tienen', fecha: h, plantilla: 'llamada_wa' }) : { accion: 'Reintentar en otra franja (intento ' + (n + 1) + ')', fecha: c.volverFecha || lab(c.intentos[n - 1].f, 1), plantilla: null })
+        : r === 'videollamada' ? { accion: 'Videollamada' + (c.videoFecha ? ' el ' + fmt(c.videoFecha) : '') + ': mandar la confirmación', fecha: c.videoFecha || h, plantilla: null }
+        : r === 'interesado' ? { accion: 'Cerrar día y hora de la videollamada', fecha: h, plantilla: null } : n ? null : l.proxima;
+    }
+  }
+  if (m.descartado) { l.estado = 'descartado'; l.proxima = null; l.historial.push({ f: m.descartado, t: 'Descartada a mano' }); }
+  return l;
+}
+let CACHE = null;
+const all = () => CACHE || (CACHE = D.leads.map(lead));
+const refresh = () => { CACHE = null; render(); };
+const panel = () => all().filter(l => CANALES.includes(l.canal));
+const vivo = l => !['no', 'descartado', 'cliente'].includes(l.estado);
+const notasDe = id => [...((all().find(l => l.id === id) || {}).notas || []), ...NOTAS.filter(n => n.lead === id)].sort((a, b) => (a.f || '') < (b.f || '') ? 1 : -1);
+const porRevisar = l => l.canal === 'demo_whatsapp' && !['aprobada', 'corregida', 'descartada'].includes(l.detalle.decision);
+const paraHoy = l => vivo(l) && l.proxima && l.proxima.fecha && l.proxima.fecha <= hoy() && !(l.canal === 'demo_whatsapp' && l.estado === 'pendiente') && !(l.canal === 'llamada' && l.estado === 'pendiente');
+
+// ---------- Piezas ----------
+function whenHTML(f) { if (!f) return ''; const h = hoy(); return `<span class="when${f < h ? ' late' : f === h ? ' today' : ''}">${f < h ? 'Desde ' + fmt(f) : f === h ? 'Hoy' : fmt(f)}</span>`; }
+function rowHTML(l, o = {}) {
+  const p = l.proxima || {};
+  return `<button class="row" data-id="${esc(l.id)}" data-canal="${l.canal}"${['respondio', 'videollamada', 'cliente'].includes(l.estado) ? ' data-int' : ''}>
+    <span class="av">${esc(ini(l.nombre))}</span>
+    <span class="m"><b>${esc(l.nombre)}</b><span>${esc(o.what ?? (p.accion || ''))}</span></span>
+    ${o.noPill ? '<span></span>' : `<span class="pill ${l.estado}">${EST[l.estado]}</span>`}
+    ${o.right ?? whenHTML(p.fecha)}</button>`;
+}
+function bindRows(root) { root.querySelectorAll('.row[data-id]').forEach(b => b.onclick = () => openLead(b.dataset.id, b.dataset.mode)); }
+const kpi = (b, s, sm, tint) => `<div class="kpi${tint ? ' tint' : ''}"><span>${s}</span><b>${b}</b>${sm ? `<small>${sm}</small>` : ''}</div>`;
+
+// Contestó que no: respuesta marcada como «No le interesa», «Respondió que no» en el historial o llamada con «No le interesa»
+// Tibio: dijo que ahora no pero con buen tono; se retoma más adelante (leads.json `tibio` o marca del panel, que manda)
+const esTibio = l => { const m = MARCAS[l.id] || {}; return m.tibio !== undefined ? !!m.tibio : !!l.tibio; };
+const dijoNo = l => l.estado === 'no' && ((MARCAS[l.id] && MARCAS[l.id].respuesta && MARCAS[l.id].respuesta.estado === 'no') || l.canal === 'llamada' || l.historial.some(h => /Respondió que no|No le interesa|^Respuesta: no/i.test(h.t)));
+// Barra apilada: interesados, no interesados y sin respuesta
+function stackHTML(s, etiqueta) {
+  const tot = s.cont.length; const sin = tot - s.resp.length;
+  const seg = (v, col, cls = '') => v ? `<i class="${cls}" style="width:${(v / tot * 100).toFixed(1)}%;background:${col}" title="${v}">${v}</i>` : '';
+  return `<div class="stk"><div class="lab"><b>${esc(etiqueta)}</b><span>${tot ? s.resp.length + ' de ' + tot + ' contestan (' + pctT(s.resp.length, tot) + ')' : 'Sin envíos todavía'}</span></div>
+    <div class="bar">${tot ? seg(s.vids.length, 'var(--vid)') + seg(s.inter.length, 'var(--int)') + seg(s.tib.length, 'var(--tib)') + seg(s.noInt.length, 'var(--nope)') + seg(sin, 'transparent', 'wait') : ''}</div></div>`;
+}
+const LEYENDA = '<div class="legend2"><span><i style="background:var(--vid)"></i>Videollamada</span><span><i style="background:var(--int)"></i>Interesados</span><span><i style="background:var(--tib)"></i>Tibios</span><span><i style="background:var(--nope)"></i>No interesados</span><span><i style="background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)"></i>Sin respuesta</span></div>';
+function big3(s) {
+  return `<div class="big3"><div style="background:var(--vid-soft);color:var(--vid-ink)"><b>${s.vids.length}</b><span>Videollamada</span></div><div style="background:var(--int-soft);color:var(--int-ink)"><b>${s.inter.length}</b><span>Interesados</span></div><div style="background:var(--tib-soft);color:var(--tib-ink)"><b>${s.tib.length}</b><span>Tibios</span></div><div style="background:var(--nope-soft);color:var(--nope-ink)"><b>${s.noInt.length}</b><span>No interesados</span></div><div style="background:var(--surface-2);color:var(--muted)"><b>${s.cont.length - s.resp.length}</b><span>Sin respuesta</span></div></div>`;
+}
+function chCard(c) {
+  const s = statsCanal(c);
+  return `<section class="chcard" data-canal="${c}"><header><b>${NOMBRE[c]}</b><span>${s.L.length} en la lista</span></header><div class="in">
+    <div class="nums"><div><b>${s.cont.length}</b><span>${c === 'llamada' ? 'contactadas' : 'enviados'}</span></div><div><b>${s.resp.length}</b><span>contestan</span></div><div><b>${pctT(s.resp.length, s.cont.length)}</b><span>de respuesta</span></div></div>
+    ${stackHTML(s, 'Cómo contestan')}</div></section>`;
+}
+function statsCanal(canal) {
+  const L = all().filter(l => l.canal === canal && l.estado !== 'descartado');
+  const cont = L.filter(l => CONTACTADOS.includes(l.estado));
+  const resp = cont.filter(l => RESP.includes(l.estado) || dijoNo(l) || l.historial.some(h => /^Respuesta: (interesado|videollamada|venta|no)|Contestó|Ha respondido/i.test(h.t)));
+  const vids = resp.filter(l => ['videollamada', 'cliente'].includes(l.estado)); const tib = resp.filter(l => esTibio(l) && !vids.includes(l)); const noInt = resp.filter(l => dijoNo(l) && !tib.includes(l)); const inter = resp.filter(l => !dijoNo(l) && !vids.includes(l) && !tib.includes(l));
+  const video = L.filter(l => ['videollamada', 'cliente'].includes(l.estado)).length;
+  const cli = L.filter(l => l.estado === 'cliente').length;
+  const dias = resp.map(l => { const e = l.historial.find(h => /enviado|Mensaje 1|Llamada/i.test(h.t)); const r = l.historial.find(h => /^Respuesta|Contestó|Ha respondido|Videollamada agendada|No le interesa/.test(h.t)); return e && r ? Math.max(0, (new Date(r.f) - new Date(e.f)) / 864e5) : null; }).filter(x => x != null);
+  return { L, cont, resp, noInt, inter, vids, tib, video, cli, dias: dias.length ? (dias.reduce((a, b) => a + b, 0) / dias.length).toFixed(1) : null };
+}
+
+// Actividad por día: cada paso hecho, envío, seguimiento o llamada cuenta
+function actividad(dias, canales) {
+  const h = hoy(); const out = [];
+  for (let i = dias - 1; i >= 0; i--) { const d = new Date(h + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - i); out.push({ f: d.toISOString().slice(0, 10), v: {} }); }
+  const idx = Object.fromEntries(out.map((o, i) => [o.f, i]));
+  for (const l of all()) { if (!canales.includes(l.canal)) continue; for (const x of l.historial) { if (/Cargada|Revisada|Guion/.test(x.t)) continue; const i = idx[x.f]; if (i != null) out[i].v[l.canal] = (out[i].v[l.canal] || 0) + 1; } }
+  return out;
+}
+function colsHTML(data, canales) {
+  const max = Math.max(1, ...data.map(d => canales.reduce((a, c) => a + (d.v[c] || 0), 0)));
+  const COL = { auditoria: 'var(--aud)', demo_whatsapp: 'var(--demo)', llamada: 'var(--call)' };
+  return `<div class="cols">${data.map(d => { const t = canales.reduce((a, c) => a + (d.v[c] || 0), 0); return `<div class="c" data-tip="${fmt(d.f)}: ${t}">${canales.map(c => d.v[c] ? `<i style="height:${(d.v[c] / max * 100).toFixed(1)}%;background:${COL[c]}"></i>` : '').join('')}</div>`; }).join('')}</div>
+  <div class="axis"><span>${fmt(data[0].f)}</span><span>${fmt(data[Math.floor(data.length / 2)].f)}</span><span>Hoy</span></div>
+  <div class="legend">${canales.map(c => `<span><i style="background:${COL[c]}"></i>${NOMBRE[c]}</span>`).join('')}</div>`;
+}
+const hbHTML = (items, opts = {}) => { const max = Math.max(1, ...items.map(i => i.v)); return `<div class="funnel">${items.map(i => `<div class="hb"${i.canal ? ` data-canal="${i.canal}"` : ''}><span class="l" title="${esc(i.l)}">${esc(i.l)}</span><span class="tr"><i style="width:${(i.v / max * 100).toFixed(1)}%${i.color ? ';background:' + i.color : ''}"></i></span><span class="v">${esc(i.t ?? i.v)}</span></div>`).join('')}</div>`; };
+function embudo(canal) {
+  const s = statsCanal(canal);
+  return hbHTML([{ l: 'En la lista', v: s.L.length }, { l: canal === 'llamada' ? 'Contactadas' : 'Enviados', v: s.cont.length }, { l: 'Contestan', v: s.resp.length }, { l: 'No interesados', v: s.noInt.length, color: 'var(--nope)' }, { l: 'Interesados', v: s.inter.length, color: 'var(--int)' }, { l: 'Tibios', v: s.tib.length, color: 'var(--tib)' }, { l: 'Videollamada', v: s.video, color: 'var(--vid)' }, { l: 'Clientes', v: s.cli, color: 'var(--vid-ink)' }]);
+}
+
+// ---------- Resumen ----------
+function viewResumen() {
+  const L = panel(); const h = hoy();
+  const due = L.filter(paraHoy).sort((a, b) => a.proxima.fecha < b.proxima.fecha ? -1 : 1);
+  const revisar = L.filter(l => porRevisar(l) && vivo(l));
+  const enviar = L.filter(l => l.canal === 'demo_whatsapp' && l.estado === 'pendiente' && !porRevisar(l)).sort((a, b) => (b.detalle.encaje || 0) - (a.detalle.encaje || 0));
+  const llamar = L.filter(l => l.canal === 'llamada' && l.estado === 'pendiente');
+  const tanda = llamar.length ? Math.min(...llamar.map(l => l.detalle.tanda)) : null;
+  const prox = L.filter(l => vivo(l) && l.proxima && l.proxima.fecha > h).sort((a, b) => a.proxima.fecha < b.proxima.fecha ? -1 : 1).slice(0, 6);
+  const wk = [0, 6].includes(new Date(h + 'T12:00:00Z').getUTCDay());
+  const tiles = CANALES.map(c => { const s = statsCanal(c); const p = pct(s.resp.length, s.cont.length); const hoyN = L.filter(l => l.canal === c && paraHoy(l)).length;
+    return `<a class="chtile" data-canal="${c}" href="#${{ auditoria: 'auditorias', demo_whatsapp: 'demo', llamada: 'llamadas' }[c]}"><span class="t"><i></i>${NOMBRE[c]}</span>
+      <div class="nums"><div><b>${s.cont.length}</b><span>${c === 'llamada' ? 'contactadas' : 'enviados'}</span></div><div><b>${s.resp.length}</b><span>responden</span></div><div><b>${hoyN}</b><span>para hoy</span></div></div>
+      <div class="bar"><i style="width:${p ?? 0}%"></i></div><small style="color:var(--muted);font-size:12px">${p == null ? 'Aún sin datos de respuesta' : p + ' % de respuesta'}</small></a>`; }).join('');
+  const qr = UI.q.resumen || ''; const hits = qr.trim() ? all().filter(l => busca(l, qr)).slice(0, 12) : [];
+  const buscador = `<section class="card buscar"><div class="tools" style="justify-content:space-between"><h2 style="margin:0">Buscar una clínica</h2><input type="search" id="q" placeholder="Nombre o teléfono, en todos los canales" value="${esc(qr)}" aria-label="Buscar en todos los canales" style="flex:1;max-width:420px"></div>
+    ${qr.trim() ? (hits.length ? `<div class="rows">${hits.map(l => rowHTML(l, { what: nomCanal(l.canal) + ' · ' + [l.telefono || l.whatsapp, l.zona].filter(Boolean).join(' · '), right: `<span class="chip canal" data-canal="${CANALES.includes(l.canal) ? l.canal : 'otro'}">${esc(nomCanal(l.canal))}</span>` })).join('')}</div>` : '<p class="empty">Ninguna clínica coincide.</p>') : ''}</section>`;
+  return `<div class="head"><div><h1><span class="sw"></span>Resumen</h1><p>${wk ? 'Fin de semana: los seguimientos se mandan el lunes.' : 'Lo que toca hoy y cómo va cada canal.'}</p></div><span class="when today">${fmt(h)}</span></div>
+  ${buscador}
+  <div class="grid g4">${kpi(due.length, 'Seguimientos y respuestas', 'para hoy o atrasados', true)}${kpi(Math.min(5, enviar.length), 'Demos para enviar hoy', enviar.length + ' aprobadas en cola')}${kpi(llamar.filter(l => l.detalle.tanda === tanda).length, 'Llamadas de hoy', tanda ? 'tanda ' + tanda + ' de ' + Math.max(...llamar.map(l => l.detalle.tanda)) : 'lista terminada')}${kpi(revisar.length, 'Mensajes por revisar', 'demo por WhatsApp')}</div>
+  <div class="grid g2">
+    <section class="card"><h2>Qué hacer hoy <small>${due.length + Math.min(5, enviar.length) + llamar.filter(l => l.detalle.tanda === tanda).length} tareas</small></h2>
+      ${due.length ? `<div class="group"><h3>Seguimientos y respuestas</h3><div class="rows">${due.map(l => rowHTML(l)).join('')}</div></div>` : '<p class="empty">No hay seguimientos pendientes para hoy.</p>'}
+      ${revisar.length ? `<div class="group" data-canal="demo_whatsapp"><h3><i></i>Revisar antes de enviar</h3><div class="rows">${revisar.map(l => rowHTML(l, { what: 'Encaje ' + l.detalle.encaje + '/10. ' + (l.detalle.encajeMotivo || ''), right: '' })).join('')}</div></div>` : ''}
+      ${enviar.length ? `<div class="group" data-canal="demo_whatsapp"><h3><i></i>Demo por WhatsApp, 3 a 5 desde el O2</h3><div class="rows">${enviar.slice(0, 5).map(l => rowHTML(l, { what: 'Encaje ' + l.detalle.encaje + '/10. ' + (l.detalle.encajeMotivo || ''), right: '<span class="when today">Hoy</span>' })).join('')}</div></div>` : ''}
+      ${tanda ? `<div class="group" data-canal="llamada"><h3><i></i>Llamadas, tanda ${tanda}</h3><div class="rows">${llamar.filter(l => l.detalle.tanda === tanda).map(l => rowHTML(l, { what: l.zona + (l.detalle.contactoWeb ? '. Pregunta por ' + l.detalle.contactoWeb : ''), right: `<span class="btn sm pri" data-canal="llamada">Llamar</span>` })).join('')}</div></div>` : ''}
+    </section>
+    <div class="grid" style="align-content:start">
+      <section class="card"><h2>Actividad <small>últimos 21 días</small></h2>${colsHTML(actividad(21, CANALES), CANALES)}</section>
+      <section class="card"><h2>Próximos días</h2>${prox.length ? `<div class="rows">${prox.map(l => rowHTML(l, { noPill: true })).join('')}</div>` : '<p class="empty">Nada programado.</p>'}</section>
+    </div>
+  </div>
+  <div class="grid g3">${tiles}</div>`;
+}
+
+// ---------- Vista de canal ----------
+const CAMPOS = {
+  auditoria: [['tanda', 'Tanda'], ['fisios', 'Fisios'], ['recepcion', 'Recepción'], ['resenas', 'Reseñas'], ['nota', 'Nota como candidata', v => v + '/10'], ['pruebaWa', 'Prueba por WhatsApp'], ['esperaWaMin', 'Primera respuesta por WhatsApp', v => v + ' min'], ['peorEsperaMin', 'Espera más larga', v => v + ' min'], ['llamada', 'Al llamar', v => ({ no_coge: 'No lo cogen', buzon: 'Buzón', coge_tarde: 'Lo cogen tarde', coge: 'Lo cogen' }[v] || v)], ['dolorWa', 'Dolor WhatsApp', v => v + '/5'], ['dolorTel', 'Dolor teléfono', v => v + '/5'], ['contactoPrevio', 'Contacto previo'], ['visto', 'Ha visto el vídeo']],
+  demo_whatsapp: [['encaje', 'Encaje', v => v + '/10'], ['encajeMotivo', 'Por qué'], ['tipo', 'Tipo'], ['numFisios', 'Fisios'], ['fisios', 'Nombres'], ['horario', 'Horario (Google)'], ['agendaOnline', 'Reserva online'], ['rating', 'Google', (v, d) => String(v).replace('.', ',') + ' con ' + d.resenasTotal + ' reseñas'], ['linea', 'Línea de envío'], ['probada', 'Ha probado la demo'], ['preguntas', 'Qué preguntó']],
+  llamada: [['tanda', 'Tanda'], ['grupo', 'Grupo', v => ({ A: 'A, sin contacto previo', B: 'B, recibió email y no contestó', C: 'C, fisio solo o dudosa' }[v] || v)], ['contactoWeb', 'Nombre en la web'], ['sabemos', 'Lo que sabemos'], ['responsable', 'Responsable'], ['quienCoge', 'Quién coge'], ['mejorHora', 'Mejor hora'], ['respuestaPregunta', 'Quién coge el WhatsApp'], ['objecion', 'Objeción'], ['fisios', 'Fisios'], ['recepcion', 'Recepción'], ['programa', 'Programa de agenda'], ['movil', 'Móvil para WhatsApp']]
+};
+const soloDig = x => String(x || '').replace(/D/g, '').replace(/^0034|^34(?=d{9}$)/, '');
+function busca(l, q) {
+  q = q.trim().toLowerCase(); if (!q) return true;
+  if ((l.nombre + ' ' + (l.zona || '')).toLowerCase().includes(q)) return true;
+  const qd = soloDig(q); if (qd.length < 3 || /[a-zñ]/i.test(q)) return false;
+  return [l.telefono, l.whatsapp, l.detalle && l.detalle.movil].some(t => soloDig(t).includes(qd));
+}
+const nomCanal = c => NOMBRE[c] || (D.canales[c] && D.canales[c].nombre) || c;
+// Filtros de llamadas, en el orden en que se trabajan
+const ultInt = l => { const it = l.detalle.intentos || []; return it[it.length - 1]; };
+const FILTROS_LL = [
+  ['hoy', 'Para hoy', l => paraHoy(l) || (l.estado === 'pendiente' && l.detalle.tanda === Math.min(...all().filter(x => x.canal === 'llamada' && x.estado === 'pendiente').map(x => x.detalle.tanda)))],
+  ['porllamar', 'Pendientes de llamar', l => l.estado === 'pendiente'],
+  ['volver', 'Volver a llamar', l => vivo(l) && ultInt(l) && l.proxima && l.detalle.resultado !== 'me_llaman'],
+  ['mellaman', 'Me llaman ellos', l => vivo(l) && l.detalle.resultado === 'me_llaman'],
+  ['llamadas', 'Ya llamadas', l => l.estado !== 'descartado' && !!ultInt(l)],
+  ['descartadas', 'Descartadas', l => l.estado === 'descartado'],
+  ['todas', 'Todas', () => true]
+];
+function viewCanal(canal) {
+  const s = statsCanal(canal); const ruta = { auditoria: 'auditorias', demo_whatsapp: 'demo', llamada: 'llamadas' }[canal];
+  let L = all().filter(l => l.canal === canal);
+  const hoyN = L.filter(paraHoy).length;
+  let tabs = '', extraK = '';
+  if (canal === 'demo_whatsapp') {
+    const g = { revisar: L.filter(l => porRevisar(l) && vivo(l)), enviar: L.filter(l => l.estado === 'pendiente' && !porRevisar(l)), enviadas: L.filter(l => vivo(l) && l.estado !== 'pendiente'), cerradas: L.filter(l => !vivo(l)) };
+    const N = { revisar: 'Por revisar', enviar: 'Por enviar', enviadas: 'Enviadas', cerradas: 'Cerradas y descartadas' };
+    tabs = `<div class="seg" id="demotabs">${Object.keys(g).map(k => `<button data-k="${k}" aria-pressed="${UI.demoTab === k}">${N[k]} (${g[k].length})</button>`).join('')}</div>`;
+    L = g[UI.demoTab];
+    if (UI.demoTab === 'enviar') L.sort((a, b) => (b.detalle.encaje || 0) - (a.detalle.encaje || 0));
+    const prob = s.cont.filter(l => l.detalle.probada === true).length;
+    extraK = kpi(pctT(prob, s.cont.length), 'Prueban la demo', prob + ' de ' + s.cont.length);
+  } else if (canal === 'llamada') {
+    const f = UI.filtro.llamada || 'hoy'; const fl = FILTROS_LL.find(x => x[0] === f) || FILTROS_LL[0];
+    tabs = `<div class="seg" id="ftabs">${FILTROS_LL.map(([k, n, fn]) => `<button data-k="${k}" aria-pressed="${f === k}">${n} (${L.filter(fn).length})</button>`).join('')}</div>`;
+    L = L.filter(fl[2]);
+    const it = s.L.flatMap(l => l.detalle.intentos || []); const co = it.filter(coge).length; extraK = kpi(pctT(co, it.length), 'Cogen el teléfono', it.length + ' llamadas hechas');
+  } else {
+    const f = UI.filtro[canal] || 'activos';
+    tabs = `<div class="seg" id="ftabs">${[['activos', 'Activos'], ['hoy', 'Para hoy'], ['cerrados', 'Cerrados'], ['todos', 'Todos']].map(([k, n]) => `<button data-k="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div>`;
+    if (f === 'activos') L = L.filter(vivo); else if (f === 'cerrados') L = L.filter(l => !vivo(l)); else if (f === 'hoy') L = L.filter(paraHoy);
+    if (canal === 'auditoria') { const v = s.cont.filter(l => l.detalle.visto === true).length, cd = s.cont.filter(l => l.detalle.visto != null).length; extraK = kpi(cd ? pctT(v, cd) : 'sin datos', 'Ven el vídeo', cd ? v + ' de ' + cd : 'se apunta en la ficha'); }
+    if (canal === 'llamada') { const it = s.L.flatMap(l => l.detalle.intentos || []); const co = it.filter(coge).length; extraK = kpi(pctT(co, it.length), 'Cogen el teléfono', it.length + ' llamadas hechas'); }
+  }
+  const q = UI.q[canal] || ''; if (q.trim()) L = L.filter(l => busca(l, q));
+  const ord = ['respondio', 'videollamada', 'seguimiento_2', 'seguimiento_1', 'enviado', 'pendiente', 'cliente', 'no', 'descartado'];
+  const fll = UI.filtro.llamada || 'hoy';
+  if (canal === 'llamada' && ['volver', 'mellaman'].includes(fll)) L.sort((a, b) => ((a.proxima && a.proxima.fecha) || 'z').localeCompare((b.proxima && b.proxima.fecha) || 'z'));
+  else if (canal === 'llamada' && ['llamadas', 'descartadas'].includes(fll)) L.sort((a, b) => ((ultInt(b) || {}).f || '').localeCompare((ultInt(a) || {}).f || '') || ((ultInt(b) || {}).h || '').localeCompare((ultInt(a) || {}).h || ''));
+  else if (!(canal === 'demo_whatsapp' && UI.demoTab === 'enviar')) L.sort((a, b) => ord.indexOf(a.estado) - ord.indexOf(b.estado) || String(a.detalle.tanda ?? '').localeCompare(String(b.detalle.tanda ?? '')) || ((a.proxima && a.proxima.fecha) || 'z').localeCompare((b.proxima && b.proxima.fecha) || 'z'));
+  const what = l => canal === 'llamada' && l.estado === 'pendiente' ? 'Tanda ' + l.detalle.tanda + '. ' + l.zona : canal === 'llamada' && ultInt(l) ? 'Intento ' + l.detalle.intentos.length + ': ' + resTxt(ultInt(l)) + (l.proxima ? '. ' + l.proxima.accion : '') : canal === 'demo_whatsapp' && (UI.demoTab === 'enviar' || UI.demoTab === 'revisar') ? 'Encaje ' + l.detalle.encaje + '/10. ' + (l.detalle.encajeMotivo || '') : (l.proxima && l.proxima.accion) || (l.dijo ? '«' + l.dijo + '»' : '') || (canal === 'auditoria' ? 'Tanda ' + l.detalle.tanda : '');
+  const right = l => canal === 'llamada' && vivo(l) ? `<span class="btn sm pri">Llamar</span>` : undefined;
+  return `<div class="head"><div><h1><span class="sw"></span>${NOMBRE[canal]}</h1><p>${{ auditoria: 'Vídeos de auditoría con la prueba de paciente misterioso, enviados por WhatsApp.', demo_whatsapp: 'Un asistente de prueba con el nombre y el horario de cada clínica, ofrecido por WhatsApp desde el O2.', llamada: 'Llamadas por la tarde a clínicas de San Blas y Hortaleza, en tandas de 5.' }[canal]}</p></div><a class="btn soft" href="#estadisticas" id="tostats">Ver estadísticas</a></div>
+  <div class="grid g4">${kpi(hoyN, 'Para hoy', 'seguimientos y respuestas', true)}${kpi(s.cont.length, canal === 'llamada' ? 'Contactadas' : 'Enviados', 'de ' + s.L.length + ' en la lista')}${kpi(pctT(s.resp.length, s.cont.length), 'Responden', s.resp.length + ' respuestas')}${extraK || kpi(s.video, 'Videollamadas')}</div>
+  <section class="card"><div class="tools" style="justify-content:space-between">${tabs}<input type="search" id="q" placeholder="Buscar por nombre, zona o teléfono" value="${esc(UI.q[canal] || '')}" aria-label="Buscar"></div>
+    <div class="rows">${L.map(l => rowHTML(l, { what: what(l), right: right(l) }).replace('class="row"', canal === 'llamada' && vivo(l) ? 'class="row" data-mode="call"' : 'class="row"')).join('') || '<p class="empty">No hay ninguna en esta vista.</p>'}</div></section>`;
+}
+
+// ---------- Estadísticas ----------
+function viewStats() {
+  const sel = UI.statsCanal; const cs = sel === 'todos' ? CANALES : [sel];
+  const seg = `<div class="seg" id="stabs">${[['todos', 'Todos los canales'], ...CANALES.map(c => [c, NOMBRE[c]])].map(([k, n]) => `<button data-k="${k}"${k !== 'todos' ? ` data-canal="${k}"` : ''} aria-pressed="${sel === k}">${n}</button>`).join('')}</div>`;
+  const rows = CANALES.map(c => { const s = statsCanal(c); return `<tr data-canal="${c}"><td><span class="pill" style="background:var(--c-soft);color:var(--c-ink)">${NOMBRE[c]}</span></td><td class="n">${s.L.length}</td><td class="n">${s.cont.length}</td><td class="n">${s.resp.length}</td><td class="n" style="color:var(--nope-ink);font-weight:600">${s.noInt.length}</td><td class="n">${pctT(s.resp.length, s.cont.length)}</td><td class="n">${s.video}</td><td class="n">${s.cli}</td><td class="n">${s.dias ?? '-'}</td></tr>`; }).join('');
+  let html = `<div class="head"><div><h1><span class="sw"></span>Estadísticas</h1><p>Cómo responde cada tipo de prospección y dónde se quedan los leads.</p></div>${seg}</div>`;
+  if (sel === 'todos') {
+    html += `<div class="grid g3">${CANALES.map(chCard).join('')}</div>${LEYENDA}
+    <section class="card"><h2>Canales comparados</h2><div class="tbl"><table><thead><tr><th>Canal</th><th class="n">En lista</th><th class="n">Contactados</th><th class="n">Contestan</th><th class="n">No interesados</th><th class="n">% respuesta</th><th class="n">Videollamadas</th><th class="n">Clientes</th><th class="n">Días hasta responder</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+    <div class="grid g2e"><section class="card"><h2>Porcentaje de respuesta</h2>${hbHTML(CANALES.map(c => { const s = statsCanal(c); return { l: NOMBRE[c], v: pct(s.resp.length, s.cont.length) || 0, t: pctT(s.resp.length, s.cont.length), canal: c }; }))}</section>
+    <section class="card"><h2>Actividad <small>últimos 30 días</small></h2>${colsHTML(actividad(30, CANALES), CANALES)}</section></div>
+    <div class="grid g3">${CANALES.map(c => `<section class="card" data-canal="${c}"><h2>${NOMBRE[c]} <small>embudo</small></h2>${embudo(c)}</section>`).join('')}</div>`;
+    return html;
+  }
+  const c = sel; const s = statsCanal(c);
+  html += `<div class="grid g4" data-canal="${c}">${kpi(s.cont.length, c === 'llamada' ? 'Contactadas' : 'Enviados', 'de ' + s.L.length, true)}${kpi(pctT(s.resp.length, s.cont.length), 'Contestan', s.resp.length + ' respuestas')}<div class="kpi nope"><span>No interesados</span><b>${s.noInt.length}</b><small>${s.resp.length ? pctT(s.noInt.length, s.resp.length) + ' de los que contestan' : 'nadie ha contestado aún'}</small></div><div class="kpi vid"><span>Videollamadas</span><b>${s.video}</b><small>${s.cli} clientes · ${s.dias ?? '-'} días hasta responder</small></div></div>
+  <section class="card" data-canal="${c}"><h2>Cómo contestan</h2>${big3(s)}${stackHTML(s, NOMBRE[c])}${LEYENDA}</section>
+  <div class="grid g2e" data-canal="${c}"><section class="card"><h2>Embudo</h2>${embudo(c)}</section><section class="card"><h2>Actividad <small>últimos 30 días</small></h2>${colsHTML(actividad(30, [c]), [c])}</section></div>`;
+  if (c === 'auditoria') {
+    const A = all().filter(l => l.canal === 'auditoria' && l.detalle.esperaWaMin != null).sort((a, b) => b.detalle.esperaWaMin - a.detalle.esperaWaMin);
+    const tandas = [...new Set(all().filter(l => l.canal === 'auditoria').map(l => l.detalle.tanda))].sort();
+    const est = {}; all().filter(l => l.canal === 'auditoria').forEach(l => { const k = l.detalle.llamada; if (k) est[k] = (est[k] || 0) + 1; });
+    html += `<div class="grid g2e" data-canal="auditoria"><section class="card"><h2>Espera hasta la primera respuesta por WhatsApp <small>en minutos; en rojo, más de 30</small></h2>${hbHTML(A.map(l => ({ l: l.nombre, v: l.detalle.esperaWaMin, t: l.detalle.esperaWaMin + ' min', color: l.detalle.esperaWaMin > 30 ? 'var(--late)' : 'var(--aud)' })))}</section>
+    <div class="grid" style="align-content:start"><section class="card"><h2>Respuesta por tanda</h2>${hbHTML(tandas.map(t => { const x = s.cont.filter(l => l.detalle.tanda === t); const r = s.resp.filter(l => l.detalle.tanda === t); return { l: 'Tanda ' + String(t).replace('t', '') + ' (' + x.length + ' enviadas)', v: pct(r.length, x.length) || 0, t: x.length ? r.length + ' de ' + x.length : '-' }; }))}</section>
+    <section class="card"><h2>Qué pasa al llamarlas</h2>${hbHTML(Object.entries(est).map(([k, v]) => ({ l: { no_coge: 'No lo cogen', buzon: 'Buzón', coge_tarde: 'Lo cogen tarde', coge: 'Lo cogen' }[k] || k, v })))}</section></div></div>`;
+  }
+  if (c === 'demo_whatsapp') {
+    const L = all().filter(l => l.canal === 'demo_whatsapp');
+    const dec = {}; L.forEach(l => { const k = l.detalle.decision || 'sin revisar'; dec[k] = (dec[k] || 0) + 1; });
+    const enc = {}; L.forEach(l => { const k = l.detalle.encaje ?? '?'; enc[k] = (enc[k] || 0) + 1; });
+    const prob = s.cont.filter(l => l.detalle.probada === true).length;
+    html += `<div class="grid g3" data-canal="demo_whatsapp"><section class="card"><h2>Revisión de mensajes</h2>${hbHTML(Object.entries(dec).map(([k, v]) => ({ l: { aprobada: 'Aprobadas tal cual', corregida: 'Corregidas', descartada: 'Descartadas' }[k] || k, v })))}</section>
+    <section class="card"><h2>Encaje de la lista <small>de 0 a 10</small></h2>${hbHTML(Object.keys(enc).sort((a, b) => b - a).map(k => ({ l: 'Encaje ' + k, v: enc[k] })))}</section>
+    <section class="card"><h2>Prueban la demo</h2>${hbHTML([{ l: 'Enviadas', v: s.cont.length }, { l: 'Piden el enlace', v: L.filter(l => l.pasos.m2).length }, { l: 'La prueban', v: prob }])}</section></div>`;
+  }
+  if (c === 'llamada') {
+    const it = all().filter(l => l.canal === 'llamada').flatMap(l => l.detalle.intentos || []);
+    const res = {}; it.forEach(i => resDe(i).forEach(k => res[k] = (res[k] || 0) + 1));
+    const fr = { '14:00 a 15:30': 0, '15:30 a 16:30': 0, '16:30 a 20:30': 0, '20:30 a 21:00': 0, 'Otra hora': 0 }, frOk = { ...fr };
+    it.forEach(i => { const [hh, mm] = String(i.h || '').split(':').map(Number); const t = hh * 60 + mm; const k = isNaN(t) ? 'Otra hora' : t >= 840 && t < 930 ? '14:00 a 15:30' : t >= 930 && t < 990 ? '15:30 a 16:30' : t >= 990 && t < 1230 ? '16:30 a 20:30' : t >= 1230 && t <= 1260 ? '20:30 a 21:00' : 'Otra hora'; fr[k]++; if (coge(i)) frOk[k]++; });
+    const porT = [...new Set(all().filter(l => l.canal === 'llamada').map(l => l.detalle.tanda))].sort((a, b) => a - b);
+    html += it.length ? `<div class="grid g3" data-canal="llamada"><section class="card"><h2>Resultado de las llamadas</h2>${hbHTML(Object.entries(res).map(([k, v]) => ({ l: RES_LL[k] || k, v })))}</section>
+    <section class="card"><h2>Cuándo lo cogen <small>llamadas que contestan por franja</small></h2>${hbHTML(Object.keys(fr).filter(k => fr[k]).map(k => ({ l: k, v: frOk[k], t: frOk[k] + ' de ' + fr[k] })))}</section>
+    <section class="card"><h2>Avance por tanda</h2>${hbHTML(porT.map(t => { const x = all().filter(l => l.canal === 'llamada' && l.detalle.tanda === t); return { l: 'Tanda ' + t, v: x.filter(l => l.estado !== 'pendiente').length, t: x.filter(l => l.estado !== 'pendiente').length + ' de ' + x.length }; }))}</section></div>`
+      : `<section class="card" data-canal="llamada"><h2>Todavía no hay llamadas</h2><p class="empty">Cuando guardes la primera desde la ficha de una clínica, aquí salen los resultados, las franjas en las que contestan y el avance por tanda.</p></section>`;
+  }
+  return html;
+}
+
+// ---------- Ficha ----------
+let FICHA = { id: null, mode: 'det' };
+function textoPlantilla(l, k) { const p = D.plantillas[k]; if (!p) return ''; return p.texto.replace('{{mensaje1}}', l.detalle.mensaje1 || '').replace('{{mensaje2}}', l.detalle.mensaje2 || ''); }
+function openLead(id, mode) { FICHA = { id, mode: mode === 'call' && id.startsWith('ll_') ? 'call' : 'det' }; const dlg = document.getElementById('dlg'); pintaFicha(); if (!dlg.open) dlg.showModal(); }
+function pintaFicha() {
+  const l = all().find(x => x.id === FICHA.id); if (!l) return;
+  const dlg = document.getElementById('dlg'); const d = l.detalle; const call = FICHA.mode === 'call';
+  const canalAttr = CANALES.includes(l.canal) ? l.canal : 'otro';
+  const tel = l.telefono || l.whatsapp || '';
+  const pasos = PASOS[l.canal] || PASOS.otro; const P = l.pasos || {}; const sig = pasos.find(([k]) => !P[k]);
+  const stepper = call ? '' : `<div class="stepper">${pasos.map(([k, n], i) => `<button class="st${P[k] ? ' done' : ''}${sig && sig[0] === k && vivo(l) ? ' next' : ''}" data-toggle="${k}" ${l.canal === 'llamada' && /^ll/.test(k) ? 'disabled title="Se apunta en el modo Llamada"' : `title="${P[k] ? 'Desmarcar' : 'Marcar'}"`}><i>${P[k] ? '✓' : i + 1}</i>${esc(n)}${P[k] ? `<small>${esc(corto(P[k]))}</small>` : ''}</button>`).join('')}</div>`;
+  const btnLink = (u, t) => httpsOk(u) ? `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
+  const extra = [l.detalle.tanda != null ? 'Tanda ' + String(l.detalle.tanda).replace('t', '') : '', l.zona].filter(Boolean).join(' · ');
+  dlg.innerHTML = `<div data-canal="${canalAttr}" class="${call ? 'callmode' : ''}">
+    <div class="fhead"><div class="top"><div class="who"><span class="avbig">${esc(ini(l.nombre))}</span><div style="display:flex;flex-direction:column;gap:5px;min-width:0">
+      <div class="chips"><span class="chip">${esc(nomCanal(l.canal))}</span><span class="pill ${l.estado}">${dijoNo(l) ? 'No interesado' : EST[l.estado]}</span>${esTibio(l) ? '<span class="pill" style="background:var(--tib-soft);color:var(--tib-ink)">Tibio' + (l.tibio && l.tibio.retomar ? ' · retomar ' + esc(fmt(l.tibio.retomar)) : '') + '</span>' : ''}</div>
+      <h3>${esc(l.nombre)}</h3></div></div>
+      <div class="tools">${undoHTML()}${(MARCAS[l.id] || {}).descartado ? '<button class="btn sm" id="recuperar">Recuperar</button>' : l.estado !== 'descartado' ? '<button class="btn sm nope" id="descartar">Descartar</button>' : ''}<button class="x" id="close" aria-label="Cerrar">×</button></div></div>
+      <div class="contact">${tel ? `<span class="tel">${esc(tel)}</span><button class="btn sm" id="cptel">Copiar</button>${digits(l.whatsapp || tel) ? `<a class="btn wa sm" href="${esc(waLink(l.whatsapp || tel))}" target="_blank" rel="noopener">${WA_ICON}WhatsApp</a>` : ''}` : '<span class="hint">Sin teléfono</span>'}<span class="zona">${esc(extra)}</span>${btnLink(l.web, 'Web')}${btnLink(d.maps, 'Google Maps')}${btnLink(d.demoUrl, 'Su demo')}</div>
+      ${stepper}
+      ${l.canal === 'llamada' ? `<div class="modes"><button class="mode" data-m="det" aria-pressed="${!call}">Detalles</button><button class="mode call" data-m="call" aria-pressed="${call}">Llamada</button></div>` : ''}</div>
+    <div class="fbody">${call ? fichaCall(l) : fichaDet(l)}</div></div>`;
+  bindFicha(l);
+}
+// Los dos mensajes de la demo, siempre a mano: el primero y el del enlace
+function demoMsgs(l) {
+  if (l.canal !== 'demo_whatsapp' || l.detalle.decision === 'descartada') return '';
+  const d = l.detalle; const P = l.pasos || {}; const num = l.whatsapp || l.telefono;
+  const uno = (k, titulo, txt) => `<div style="display:flex;flex-direction:column;gap:8px"><div class="tools" style="justify-content:space-between"><b>${titulo}</b>${P[k] ? `<span class="pill sent">Enviado el ${esc(corto(P[k]))}</span>` : '<span class="pill">Sin enviar</span>'}</div>
+    <pre class="msg">${esc(txt)}</pre><div class="tools">${digits(num) ? `<a class="btn wa sm" href="${esc(waLink(num, txt))}" target="_blank" rel="noopener">${WA_ICON}Abrir en WhatsApp</a>` : ''}<button class="btn sm" data-copy="${esc(txt)}">Copiar</button>${P[k] ? '' : `<button class="btn sm soft" data-paso="${k}">Marcar como enviado</button>`}</div></div>`;
+  return `<div class="box"><h4>Mensajes de la demo ${httpsOk(d.demoUrl) ? `<button class="btn sm" data-copy="${esc(d.demoUrl)}">Copiar enlace de la demo</button>` : ''}</h4>
+    ${uno('m1', 'Mensaje 1, sin enlace', d.mensaje1 || d.mensaje1Base || '')}
+    ${d.mensaje2 ? uno('m2', 'Mensaje 2, con el enlace (cuando digan que sí)', d.mensaje2) : '<p class="empty">Esta clínica no tiene mensaje con enlace guardado.</p>'}</div>`;
+}
+function fichaDet(l) {
+  const d = l.detalle; const p = l.proxima; const h = hoy();
+  const pasos = PASOS[l.canal] || PASOS.otro; const P = l.pasos || {};
+  const sig = pasos.find(([k]) => !P[k]);
+  let next = '';
+  if (porRevisar(l) || (l.canal === 'demo_whatsapp' && l.estado === 'pendiente' && UI.editRev === l.id)) {
+    next = `<div class="box next"><h4><span class="ttl">Revisar el primer mensaje</span> ${whenHTML(h)}</h4>
+      <textarea id="rev-msg" rows="6">${esc(d.mensaje1 || d.mensaje1Base || '')}</textarea>
+      <span class="hint">${(d.mensaje1 || '').split(/\s+/).filter(Boolean).length} palabras. ${d.verificacion === 'ok' ? 'Verificado contra los hechos de su web.' : esc(d.verificacion || '')}</span>
+      <label class="f">Nota para Claude<textarea id="rev-nota" rows="2" placeholder="Qué no te gusta del mensaje o de la clínica">${esc(d.notaRevision || '')}</textarea></label>
+      <div class="tools"><button class="btn pri" id="rev-ok">Aprobar</button><button class="btn" id="rev-no">Descartar</button></div></div>`;
+  } else if (p) {
+    const k = p.plantilla; const txt = k ? textoPlantilla(l, k) : ''; const paso = PLANT_PASO[k];
+    const num = l.whatsapp || l.telefono || d.movil;
+    next = `<div class="box next"><h4><span class="ttl">Ahora toca</span> ${whenHTML(p.fecha)}</h4><div class="act">${esc(p.accion)}</div>
+      ${txt ? `<span class="hint">${esc(D.plantillas[k].nombre)}</span><pre class="msg" id="nmsg">${esc(txt)}</pre>
+      <div class="tools">${num && digits(num) ? `<a class="btn wa" href="${esc(waLink(num, txt))}" target="_blank" rel="noopener">${WA_ICON}Abrir en WhatsApp con el mensaje</a>` : ''}<button class="btn" id="cpmsg">Copiar mensaje</button>${paso ? `<button class="btn pri" data-paso="${paso}">Marcar como enviado</button>` : ''}</div>` : ''}
+      ${p.cierre ? '<div class="tools"><button class="btn sm nope" id="cerrar-ya">No ha contestado: cerrar ya</button></div>' : ''}
+      ${!txt && !p.cierre && sig && vivo(l) && l.canal !== 'llamada' ? `<div class="tools"><button class="btn pri" data-paso="${sig[0]}">Hecho: ${esc(sig[1].toLowerCase())}</button></div>` : ''}
+      ${l.canal === 'demo_whatsapp' && l.estado === 'pendiente' ? '<div class="tools"><button class="btn sm" id="rev-edit">Volver a editar el mensaje</button></div>' : ''}</div>`;
+  } else next = `<div class="box"><h4><span class="ttl">Ahora toca</span></h4><p class="empty">${vivo(l) ? 'Esperando su respuesta.' : 'Cerrado. No hay nada que hacer.'}</p></div>`;
+  const resp = MARCAS[l.id] && MARCAS[l.id].respuesta || {};
+  const est = resp.estado || (RESPUESTAS[l.estado] ? l.estado : '');
+  const respBox = `<div class="box"><h4><span class="ttl">Su respuesta</span>${resp.fecha ? `<span class="hint">${esc(fmt(resp.fecha))}</span>` : ''}</h4><div class="opts">${Object.entries(RESPUESTAS).map(([k, n]) => `<button data-resp="${k}" aria-pressed="${est === k}">${n}</button>`).join('')}${resp.estado ? '<button data-resp="">Quitar</button>' : ''}<button id="tibio" aria-pressed="${esTibio(l)}" style="color:var(--tib-ink)">Tibio, retomar más adelante</button></div>
+    ${resp.texto ? `<p class="said ${esc(est)}">«${esc(resp.texto)}»</p>` : ''}
+    ${est === 'videollamada' ? `<label class="f" style="max-width:220px">Día de la videollamada<input type="date" id="fvideo" value="${esc(resp.fechaVideo || '')}"></label>` : ''}
+    <label class="f">Qué ha dicho<textarea id="resp-txt" rows="2" placeholder="Copia o resume su respuesta">${esc(resp.texto || '')}</textarea></label>
+    <div class="tools"><button class="btn soft sm" id="resp-save">Guardar lo que ha dicho</button><span class="hint">Se guarda junto a la respuesta y sale en lo que se ha hecho</span></div></div>`;
+  const C = CAMPOS[l.canal] || [];
+  const facts = C.filter(([k]) => d[k] !== undefined && d[k] !== null && d[k] !== '').map(([k, n, f]) => { const v = String(d[k] === true ? 'Sí' : d[k] === false ? 'No' : f ? f(d[k], d) : d[k]); return `<div class="fact${v.length > 26 ? ' w' : ''}"><span>${n}</span><b>${esc(v)}</b></div>`; }).join('');
+  const extras = [d.lectura && `<p style="margin:0">${esc(d.lectura)}</p>`, d.hechos && `<div><span class="hint">Hechos de su web</span><p style="margin:2px 0 0">${esc(d.hechos)}</p></div>`, d.evidencia && `<p class="quote" style="margin:0">«${esc(d.evidencia)}»</p>`, d.revisionClaude && `<div><span class="hint">Revisión de Claude</span><p style="margin:2px 0 0">${esc(d.revisionClaude)}</p></div>`].filter(Boolean).join('');
+  const notas = notasDe(l.id);
+  const fichaPath = l.ficha ? `<p class="hint" style="margin:0">Ficha completa en ${esc(l.ficha)}</p>` : '';
+  return `<div class="fcol">${next}${vivo(l) || resp.estado ? respBox : ''}${demoMsgs(l)}
+      <div class="box"><h4><span class="ttl">Lo que se ha hecho</span></h4>${l.historial.length ? `<ul class="tl">${[...l.historial].reverse().map(x => `<li><span class="d">${esc(fmt(x.f) || x.f)}</span><span>${esc(x.t)}${x.nota ? `<span class="nt">${esc(x.nota)}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="empty">Nada todavía.</p>'}</div></div>
+    <div class="fcol"><div class="box"><h4><span class="ttl">Lo que sabemos</span></h4>${facts ? `<div class="facts">${facts}</div>` : '<p class="empty">Sin datos todavía.</p>'}${extras}${fichaPath}</div>
+      <div class="box"><h4><span class="ttl">Notas</span></h4><textarea id="nota-n" rows="3" placeholder="Escribe una nota sobre esta clínica"></textarea><div class="tools"><button class="btn soft" id="nota-ok">Guardar nota</button></div>
+      ${notas.length ? notas.map(n => `<div class="note"><small>${esc(fmt(n.f) || n.f)}</small>${esc(n.t)}</div>`).join('') : ''}</div></div>`;
+}
+function fichaCall(l) {
+  const d = l.detalle; const c = CALLS[l.id] || {};
+  const n = (c.intentos || []).length; const cerrada = ['videollamada', 'no_interesa', 'interesado'].includes(c.resultado) || l.estado === 'descartado'; const abierta = n < 3 && !cerrada;
+  const inp = (k, n, ph = '') => `<label class="f">${n}<input type="text" id="c_${k}" value="${esc(c[k] || '')}" placeholder="${esc(ph)}"></label>`;
+  return `<div class="fcol"><div class="box"><h4>Llamar ${whenHTML(l.proxima && l.proxima.fecha)}</h4><div class="bigtel">${esc(l.telefono || l.whatsapp || 'Sin teléfono')}</div>
+      <p style="margin:0" class="hint">${esc(d.sabemos || d.encajeMotivo || d.lectura || '')}${d.contactoWeb ? ' Nombre en la web: ' + esc(d.contactoWeb) + '.' : ''}</p>
+      ${l.proxima && l.estado !== 'pendiente' ? `<p style="margin:0"><b>${esc(l.proxima.accion)}</b></p>` : ''}
+      ${n ? `<ul class="tl">${c.intentos.map((i, k) => { const nt = notaInt(c, k); return `<li><span class="d">${fmt(i.f)} ${esc(i.h || '')}</span><span><b>Intento ${k + 1}:</b> ${esc(resTxt(i))}${nt ? `<span class="nt">${esc(nt)}</span>` : ''}</span></li>`; }).join('')}</ul>` : '<span class="hint">Todavía no se ha llamado.</span>'}</div>
+    <div class="box"><h4>Guion</h4><pre class="msg" style="border-left-color:var(--call)">${esc(D.plantillas.llamada_guion.texto)}</pre></div></div>
+    <div class="fcol"><div class="box"><h4>${abierta ? `<span style="display:flex;align-items:center;gap:10px"><span class="chip" style="background:var(--call);color:#fff;font-size:14px;padding:5px 14px">Intento ${n + 1}</span>de 3</span>` : 'Llamadas terminadas'}</h4>
+      ${abierta ? `<span class="hint">Elige qué ha pasado en esta llamada. Puedes marcar varios</span><div class="opts">${Object.entries(RES_LL).map(([k, nm]) => `<button data-r="${k}">${nm}</button>`).join('')}</div>` : `<p style="margin:0">${l.estado === 'descartado' ? 'Clínica descartada.' : cerrada ? 'Resultado: <b>' + esc(RES_LL[c.resultado]) + '</b>.' : 'Ya van 3 intentos sin hablar con nadie. Toca el WhatsApp si tienen.'} Puedes seguir completando los datos.</p>`}
+      <div class="fields">${inp('responsable', 'Responsable', 'nombre')}${inp('mejorHora', 'Mejor hora para llamar', 'p. ej. jueves 15:00')}
+        <label class="f">Volver a llamar el<input type="date" id="c_volverFecha" value="${esc(c.volverFecha || '')}"></label>
+        <label class="f">Videollamada el<input type="date" id="c_videoFecha" value="${esc(c.videoFecha || '')}"></label>
+        <label class="f">Quién coge<select id="c_quienCoge"><option value=""></option>${[['responsable', 'El responsable'], ['recepcion', 'Recepción'], ['otro fisio', 'Otro fisio']].map(([v, n]) => `<option value="${v}"${c.quienCoge === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        ${inp('fisios', 'Cuántos fisios')}${inp('recepcion', 'Recepción', 'sí, no, a ratos')}${inp('programa', 'Programa de agenda')}${inp('movil', 'Móvil para WhatsApp')}${inp('objecion', 'Objeción')}</div>
+      <label class="f">Quién coge el WhatsApp cuando están con un paciente<textarea id="c_respuestaPregunta" rows="2">${esc(c.respuestaPregunta || '')}</textarea></label>
+      <label class="f">${abierta ? 'Nota de este intento' : n ? 'Nota del intento ' + n : 'Nota'}<textarea id="c_nota" rows="2" placeholder="Se guarda junto a su intento">${abierta ? '' : esc(n ? notaInt(c, n - 1) : c.nota || '')}</textarea></label>
+      <div class="tools"><button class="btn pri" id="savecall" data-nuevo="${abierta ? 1 : ''}">${abierta ? 'Guardar intento ' + (n + 1) : 'Guardar datos'}</button><span class="hint">${db ? (WEB.endpoint ? 'Se guarda al momento.' : 'Claude lo pasa a la lista al empezar la sesión.') : 'Abre el panel con tu cuenta de Claude para guardar.'}</span></div></div></div>`;
+}
+// ---------- Deshacer y rehacer: cada cambio guarda cómo estaba el documento antes y después ----------
+const HIST = { undo: [], redo: [] };
+const LOCAL = { marcas: () => MARCAS, llamadas: () => CALLS };
+function estadoLocal(coll, id) {
+  if (coll === 'notas') { const n = NOTAS.find(x => x.id === id); return n ? { lead: n.lead, texto: n.t, creada: n.creada } : null; }
+  const v = LOCAL[coll]()[id]; return v ? JSON.parse(JSON.stringify(v)) : null;
+}
+async function aplica(coll, id, data) {
+  const ref = db.doc(coll + '/' + id);
+  if (data == null) await ref.delete(); else await ref.set(data);
+  if (coll === 'notas') { NOTAS = NOTAS.filter(x => x.id !== id); if (data) NOTAS.push({ id, lead: data.lead, t: data.texto, f: String(data.creada).slice(0, 10), creada: data.creada }); }
+  else { const m = LOCAL[coll](); if (data == null) delete m[id]; else m[id] = data; }
+  CACHE = null;
+}
+async function escribe(coll, id, after, etiqueta) {
+  if (!db) { toast('Para guardar, abre el panel con tu cuenta de Claude'); return false; }
+  const before = estadoLocal(coll, id);
+  try { await aplica(coll, id, after); HIST.undo.push({ coll, id, before, after, etiqueta }); HIST.redo = []; return true; }
+  catch (e) { toast('No se ha guardado (' + (e.code || 'error') + ')'); return false; }
+}
+async function deshacer(dir) {
+  const de = dir === 'undo' ? HIST.undo : HIST.redo, a = dir === 'undo' ? HIST.redo : HIST.undo;
+  const x = de.pop(); if (!x) return;
+  try { await aplica(x.coll, x.id, dir === 'undo' ? x.before : x.after); a.push(x); toast((dir === 'undo' ? 'Deshecho: ' : 'Rehecho: ') + x.etiqueta); }
+  catch (e) { de.push(x); toast('No se ha podido ' + (dir === 'undo' ? 'deshacer' : 'rehacer')); }
+  render(); if (document.getElementById('dlg').open) pintaFicha();
+}
+function undoHTML() {
+  const u = HIST.undo[HIST.undo.length - 1], r = HIST.redo[HIST.redo.length - 1];
+  return `<div class="undo"><button class="ubtn" data-undo="undo" ${u ? '' : 'disabled'} title="${esc(u ? 'Deshacer: ' + u.etiqueta : 'Nada que deshacer')}"><span aria-hidden="true">↶</span>Deshacer</button><button class="ubtn" data-undo="redo" ${r ? '' : 'disabled'} title="${esc(r ? 'Rehacer: ' + r.etiqueta : 'Nada que rehacer')}"><span aria-hidden="true">↷</span>Rehacer</button></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if (b && !b.disabled) deshacer(b.dataset.undo); });
+document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); deshacer('undo'); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); deshacer('redo'); } });
+
+async function guardaMarca(id, cambios, etiqueta) {
+  const prev = MARCAS[id] || {}; const doc = { ...JSON.parse(JSON.stringify(prev)), ...cambios, actualizado: new Date().toISOString() };
+  if (cambios.pasos) doc.pasos = { ...(prev.pasos || {}), ...cambios.pasos };
+  const nombre = (D.leads.find(l => l.id === id) || {}).nombre || id;
+  return escribe('marcas', id, doc, (etiqueta || 'cambio') + ' en ' + nombre);
+}
+function bindFicha(l) {
+  const dlg = document.getElementById('dlg'); const g = s => dlg.querySelector(s);
+  g('#close').onclick = () => dlg.close();
+  dlg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { FICHA.mode = b.dataset.m; pintaFicha(); });
+  if (g('#cptel')) g('#cptel').onclick = () => copy(l.telefono || l.whatsapp);
+  dlg.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
+  if (g('#cpmsg')) g('#cpmsg').onclick = () => copy(g('#nmsg').textContent);
+  const after = msg => { toast(msg); render(); pintaFicha(); };
+  dlg.querySelectorAll('[data-paso]').forEach(b => b.onclick = async () => { if (await guardaMarca(l.id, { pasos: { [b.dataset.paso]: hoy() } }, 'enviado')) after('Marcado como hecho'); });
+  dlg.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => { const k = b.dataset.toggle; const on = !l.pasos[k]; if (await guardaMarca(l.id, { pasos: { [k]: on ? hoy() : '' } }, on ? 'paso marcado' : 'paso desmarcado')) after(on ? 'Paso marcado' : 'Paso desmarcado'); });
+  dlg.querySelectorAll('[data-resp]').forEach(b => b.onclick = async () => { const e = b.dataset.resp; const prev = (MARCAS[l.id] && MARCAS[l.id].respuesta) || {}; const tx = g('#resp-txt') ? g('#resp-txt').value.trim() : ''; const r = e ? { ...prev, estado: e, fecha: prev.estado === e && prev.fecha ? prev.fecha : hoy(), texto: tx } : {}; if (await guardaMarca(l.id, { respuesta: r }, 'respuesta')) after(e ? 'Respuesta guardada' : 'Respuesta quitada'); });
+  if (g('#resp-save')) g('#resp-save').onclick = async () => { const prev = (MARCAS[l.id] && MARCAS[l.id].respuesta) || {}; if (!prev.estado) { toast('Elige primero qué ha respondido'); return; } if (await guardaMarca(l.id, { respuesta: { ...prev, texto: g('#resp-txt').value.trim() } }, 'lo que ha dicho')) after('Guardado lo que ha dicho'); };
+  if (g('#fvideo')) g('#fvideo').onchange = async () => { const r = { ...(MARCAS[l.id] && MARCAS[l.id].respuesta || { estado: 'videollamada', fecha: hoy() }), fechaVideo: g('#fvideo').value }; if (await guardaMarca(l.id, { respuesta: r }, 'fecha de videollamada')) after('Fecha guardada'); };
+  if (g('#rev-ok')) g('#rev-ok').onclick = async () => { const t = g('#rev-msg').value.trim(); const base = (l.detalle.mensaje1Base || '').trim(); const dec = t === base ? 'aprobada' : 'corregida'; UI.editRev = null; if (await guardaMarca(l.id, { decision: dec, mensajeFinal: dec === 'corregida' ? t : '', notaRevision: g('#rev-nota').value.trim(), pasos: { revision: hoy() } }, 'revisión')) after(dec === 'aprobada' ? 'Aprobada' : 'Guardada con tu corrección'); };
+  if (g('#rev-no')) g('#rev-no').onclick = async () => { UI.editRev = null; if (await guardaMarca(l.id, { decision: 'descartada', notaRevision: g('#rev-nota').value.trim(), pasos: { revision: hoy() } }, 'descarte')) after('Descartada'); };
+  if (g('#rev-edit')) g('#rev-edit').onclick = () => { UI.editRev = l.id; pintaFicha(); };
+  if (g('#nota-ok')) g('#nota-ok').onclick = async () => { const tx = g('#nota-n').value.trim(); if (!tx) return; const nid = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); if (await escribe('notas', nid, { lead: l.id, texto: tx, creada: new Date().toISOString() }, 'nota en ' + l.nombre)) after('Nota guardada'); };
+  const res = new Set();
+  dlg.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const k = b.dataset.r; if (res.has(k)) res.delete(k); else res.add(k); b.setAttribute('aria-pressed', res.has(k)); });
+  if (g('#tibio')) g('#tibio').onclick = async () => { const v = !esTibio(l); if (await guardaMarca(l.id, { tibio: v ? hoy() : false }, 'tibio')) after(v ? 'Marcado como tibio' : 'Ya no es tibio'); };
+  if (g('#cerrar-ya')) g('#cerrar-ya').onclick = async () => { if (await guardaMarca(l.id, { cerrada: hoy() }, 'cierre')) after('Cerrada'); };
+  if (g('#descartar')) g('#descartar').onclick = async () => { if (await guardaMarca(l.id, { descartado: hoy() }, 'descarte')) after('Descartada. Puedes recuperarla desde la ficha'); };
+  if (g('#recuperar')) g('#recuperar').onclick = async () => { if (await guardaMarca(l.id, { descartado: '' }, 'recuperación')) after('Recuperada'); };
+  if (g('#savecall')) g('#savecall').onclick = async () => {
+    const nuevo = !!g('#savecall').dataset.nuevo;
+    if (nuevo && !res.size) { toast('Elige el resultado de este intento'); return; }
+    if (!db) { toast('Para guardar, abre el panel con tu cuenta de Claude'); return; }
+    const prev = CALLS[l.id] || {};
+    const arr = PRIO_LL.filter(k => res.has(k)).reverse(); const nota = g('#c_nota').value.trim();
+    const doc = nuevo ? { ...JSON.parse(JSON.stringify(prev)), resultado: principal(arr), intentos: [...(prev.intentos || []).map((i, k, a) => k === a.length - 1 && !i.nota && prev.nota ? { ...i, nota: prev.nota } : i), { f: hoy(), h: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }), resultado: principal(arr), resultados: arr, nota }], actualizado: new Date().toISOString() } : { ...JSON.parse(JSON.stringify(prev)), actualizado: new Date().toISOString() };
+    ['responsable', 'mejorHora', 'volverFecha', 'videoFecha', 'quienCoge', 'fisios', 'recepcion', 'programa', 'movil', 'objecion', 'respuestaPregunta'].forEach(k => doc[k] = g('#c_' + k).value.trim());
+    if (!nuevo) { if (doc.intentos && doc.intentos.length) doc.intentos[doc.intentos.length - 1].nota = nota; else doc.nota = nota; }
+    if (doc.intentos && doc.intentos.length) doc.nota = '';
+    const num = (doc.intentos || []).length; if (await escribe('llamadas', l.id, doc, (nuevo ? 'intento ' + num + ' a ' : 'datos de ') + l.nombre)) after(nuevo ? 'Intento ' + num + ' guardado' : 'Datos guardados');
+  };
+}
+// Cerrar al pinchar fuera de la ficha
+document.getElementById('dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+// ---------- Router ----------
+const RUTAS = { resumen: 'resumen', auditorias: 'auditoria', demo: 'demo_whatsapp', llamadas: 'llamada', estadisticas: 'stats' };
+function render() {
+  if (!D) return;
+  let v = location.hash.slice(1); if (!RUTAS[v]) v = 'resumen';
+  const canal = RUTAS[v]; const el = document.getElementById('view');
+  el.dataset.canal = canal;
+  document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+  const L = panel(); const tot = L.filter(paraHoy).length;
+  document.getElementById('n-resumen').textContent = tot || '';
+  CANALES.forEach(c => { document.getElementById('n-' + c).textContent = L.filter(l => l.canal === c && (paraHoy(l) || porRevisar(l) && vivo(l))).length || ''; });
+  el.innerHTML = v === 'resumen' ? viewResumen() : v === 'estadisticas' ? viewStats() : viewCanal(canal);
+  const hd = el.querySelector('.head'); if (hd) hd.insertAdjacentHTML('beforeend', undoHTML());
+  bindRows(el);
+  el.querySelectorAll('#demotabs [data-k]').forEach(b => b.onclick = () => { UI.demoTab = b.dataset.k; render(); });
+  el.querySelectorAll('#ftabs [data-k]').forEach(b => b.onclick = () => { UI.filtro[canal] = b.dataset.k; render(); });
+  el.querySelectorAll('#stabs [data-k]').forEach(b => b.onclick = () => { UI.statsCanal = b.dataset.k; render(); });
+  const ts = el.querySelector('#tostats'); if (ts) ts.onclick = () => { UI.statsCanal = canal; };
+  const q = el.querySelector('#q'); if (q) q.oninput = () => { UI.q[canal] = q.value; const pos = q.selectionStart; render(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+
+// ---------- Datos. En la web (WEB.endpoint lo rellena publicar.sh): contraseña, leads cifrados y marcas en n8n. En Claude: leads.json y su base de datos ----------
+const WEB = { endpoint: 'https://n8n-n8n.gactp4.easypanel.host/webhook/panel-prospeccion' };
+const enc = new TextEncoder();
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function hexSha(t) { const h = await crypto.subtle.digest('SHA-256', enc.encode(t)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+async function descifra(pw, x) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(x.salt), iterations: x.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(x.iv) }, key, b64(x.datos))));
+}
+let CLAVE = '';
+async function api(cuerpo) {
+  const r = await fetch(WEB.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...cuerpo, clave: CLAVE }) });
+  if (!r.ok) throw { code: 'http ' + r.status };
+  const j = await r.json(); if (!j.ok) throw { code: 'sin permiso' }; return j;
+}
+function cargaDocs(docs) {
+  MARCAS = {}; CALLS = {}; NOTAS = [];
+  docs.forEach(x => { if (x.c === 'marcas') MARCAS[x.id] = x.d; else if (x.c === 'llamadas') CALLS[x.id] = x.d; else if (x.c === 'notas') NOTAS.push({ id: x.id, lead: x.d.lead, t: x.d.texto, creada: x.d.creada, f: String(x.d.creada || '').slice(0, 10) }); });
+}
+async function refresca() {
+  try { cargaDocs((await api({ accion: 'leer' })).docs); CACHE = null; render(); if (document.getElementById('dlg').open && FICHA.mode !== 'call') pintaFicha(); }
+  catch (e) { toast('No se han podido traer las marcas (' + (e.code || 'error') + ')'); }
+}
+const dbWeb = { doc: ruta => { const [coleccion, id] = ruta.split('/'); return { set: datos => api({ accion: 'guardar', coleccion, id, datos }), delete: () => api({ accion: 'borrar', coleccion, id }) }; } };
+function pideClave(error) {
+  const el = document.getElementById('view');
+  el.innerHTML = `<form id="login" style="max-width:320px;margin:12vh auto;display:grid;gap:14px"><h2>Panel de prospección</h2><label class="f">Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>${error ? '<p class="hint">' + esc(error) + '</p>' : ''}<button class="btn pri">Entrar</button></form>`;
+  el.querySelector('#pw').focus();
+  el.querySelector('#login').onsubmit = e => { e.preventDefault(); entra(el.querySelector('#pw').value, true); };
+}
+async function entra(pw, recordar) {
+  let x; try { x = await (await fetch('leads.enc.json', { cache: 'no-store' })).json(); } catch { document.getElementById('view').innerHTML = '<p class="empty">No se han podido cargar los leads. Recarga la página.</p>'; return; }
+  try { D = await descifra(pw, x); } catch { localStorage.removeItem('pp_clave'); pideClave('Contraseña incorrecta'); return; }
+  CLAVE = await hexSha('panel-prospeccion:' + pw); if (recordar) localStorage.setItem('pp_clave', pw);
+  db = dbWeb; document.getElementById('f-act').textContent = fmt(D.actualizado); render(); refresca();
+}
+document.addEventListener('visibilitychange', () => { if (WEB.endpoint && CLAVE && document.visibilityState === 'visible') refresca(); });
+
+(async () => {
+  if (WEB.endpoint) { const pw = localStorage.getItem('pp_clave'); if (pw) entra(pw, false); else pideClave(); return; }
+  try { const r = await fetch('leads.json', { cache: 'no-store' }); D = await r.json(); document.getElementById('f-act').textContent = fmt(D.actualizado); render(); }
+  catch { document.getElementById('view').innerHTML = '<p class="empty">No se han podido cargar los leads. Recarga la página.</p>'; return; }
+  try {
+    db = await claude.use('db'); if (!db) return;
+    const re = () => { CACHE = null; render(); if (document.getElementById('dlg').open && FICHA.mode !== 'call') pintaFicha(); };
+    db.collection('marcas').onSnapshot(s => { MARCAS = {}; s.docs.forEach(d => MARCAS[d.id] = d.data()); re(); });
+    db.collection('llamadas').onSnapshot(s => { CALLS = {}; s.docs.forEach(d => CALLS[d.id] = d.data()); re(); });
+    db.collection('notas').onSnapshot(s => { NOTAS = s.docs.map(d => { const x = d.data(); return { id: d.id, lead: x.lead, t: x.texto, creada: x.creada, f: String(x.creada || '').slice(0, 10) }; }); re(); });
+  } catch { db = null; }
+})();
+</script>
