@@ -424,7 +424,7 @@ function lead(base) {
     const c = CALLS[l.id]; l.detalle = { ...l.detalle, ...c };
     (c.intentos || []).forEach((i, k) => { const nt = notaInt(c, k); l.historial.push({ f: i.f, t: 'Llamada' + (i.h ? ' a las ' + i.h : '') + ': ' + resTxt(i), nota: nt }); });
   }
-  const pr = m.prueba || {}; l.prueba = pr; const esPrueba = l.canal === 'auditoria' && l.detalle.fase === 'prueba';
+  const pr = m.prueba || (base.detalle && base.detalle.prueba) || {}; l.prueba = pr; const esPrueba = l.canal === 'auditoria' && l.detalle.fase === 'prueba';
   if (esPrueba) {
     if (pr.wa && pr.wa.f) l.historial.push({ f: pr.wa.f, t: 'Prueba: WhatsApp del hombro enviado' + (pr.wa.h ? ' a las ' + pr.wa.h : '') });
     if (pr.resp && pr.resp.estado) l.historial.push({ f: pr.resp.f || (pr.wa && pr.wa.f) || h, t: 'Prueba por WhatsApp: ' + (WA_PR[pr.resp.estado] || pr.resp.estado).toLowerCase() + (pr.resp.h ? ' a las ' + pr.resp.h : ''), nota: [pr.resp.cita && 'Cita: ' + pr.resp.cita, pr.resp.precio && 'Precio: ' + pr.resp.precio].filter(Boolean).join('. ') });
@@ -920,7 +920,7 @@ function bindFicha(l) {
   if (g('#cerrar-ya')) g('#cerrar-ya').onclick = async () => { if (await guardaMarca(l.id, { cerrada: hoy() }, 'cierre')) after('Cerrada'); };
   if (g('#descartar')) g('#descartar').onclick = async () => { if (await guardaMarca(l.id, { descartado: hoy() }, 'descarte')) after('Descartada. Puedes recuperarla desde la ficha'); };
   if (g('#recuperar')) g('#recuperar').onclick = async () => { if (await guardaMarca(l.id, { descartado: '' }, 'recuperación')) after('Recuperada'); };
-  const savePr = async (c, et, msg) => { const prev = JSON.parse(JSON.stringify((MARCAS[l.id] || {}).prueba || {})); if (await guardaMarca(l.id, { prueba: { ...prev, ...c } }, et)) after(msg); };
+  const savePr = async (c, et, msg) => { const prev = JSON.parse(JSON.stringify((MARCAS[l.id] || {}).prueba || l.prueba || {})); if (await guardaMarca(l.id, { prueba: { ...prev, ...c } }, et)) after(msg); };
   if (g('#pr-wa')) g('#pr-wa').onclick = () => savePr({ wa: { f: hoy(), h: ahora() } }, 'WhatsApp de prueba', 'Marcado como enviado a las ' + ahora());
   if (g('#pr-wa-off')) g('#pr-wa-off').onclick = () => savePr({ wa: null }, 'WhatsApp de prueba', 'Quitado');
   let war = (l.prueba && l.prueba.resp && l.prueba.resp.estado) || '';
