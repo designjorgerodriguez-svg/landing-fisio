@@ -192,6 +192,13 @@ tr[data-canal] td:first-child{box-shadow:inset 4px 0 0 var(--c)}
 .big3 div{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
 .big3 b{font-family:var(--display);font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
 .big3 span{font-size:12px}
+[data-grupo]{cursor:pointer}
+.stk .bar i[data-grupo]:hover,.big3 div[data-grupo]:hover{filter:brightness(.92)}
+.hb[data-grupo]{border-radius:8px}.hb[data-grupo]:hover{background:var(--surface-2)}.hb[data-grupo]:hover .l{color:var(--fg)}
+[data-grupo]:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.lhead{background:var(--c-soft);padding:20px 24px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lhead h3{margin:0;font-family:var(--display);font-size:24px;font-weight:700}.lhead p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.lbody{padding:4px 24px 20px}.lbody .vacio2{color:var(--muted);padding:18px 0}
 /* Ficha: cabecera con avatar, contacto y pasos en línea */
 .who{display:flex;gap:14px;align-items:center;min-width:0}
 .avbig{width:56px;height:56px;border-radius:16px;background:var(--c);color:#fff;font-family:var(--display);font-size:20px;font-weight:800;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px -8px var(--c)}
@@ -467,13 +474,39 @@ const dijoNo = l => l.estado === 'no' && ((MARCAS[l.id] && MARCAS[l.id].respuest
 // Barra apilada: interesados, no interesados y sin respuesta
 function stackHTML(s, etiqueta) {
   const tot = s.cont.length; const sin = tot - s.resp.length;
-  const seg = (v, col, cls = '') => v ? `<i class="${cls}" style="width:${(v / tot * 100).toFixed(1)}%;background:${col}" title="${v}">${v}</i>` : '';
+  const seg = (v, col, g, cls = '') => v ? `<i class="${cls}" style="width:${(v / tot * 100).toFixed(1)}%;background:${col}" title="${GRUPOS[g]}: ${v}. Pulsa para ver cuáles"${grupoAttr(s.canal, g)}>${v}</i>` : '';
   return `<div class="stk"><div class="lab"><b>${esc(etiqueta)}</b><span>${tot ? s.resp.length + ' de ' + tot + ' contestan (' + pctT(s.resp.length, tot) + ')' : 'Sin envíos todavía'}</span></div>
-    <div class="bar">${tot ? seg(s.vids.length, 'var(--vid)') + seg(s.inter.length, 'var(--int)') + seg(s.tib.length, 'var(--tib)') + seg(s.noInt.length, 'var(--nope)') + seg(sin, 'transparent', 'wait') : ''}</div></div>`;
+    <div class="bar">${tot ? seg(s.vids.length, 'var(--vid)', 'vids') + seg(s.inter.length, 'var(--int)', 'inter') + seg(s.tib.length, 'var(--tib)', 'tib') + seg(s.noInt.length, 'var(--nope)', 'noInt') + seg(sin, 'transparent', 'sin', 'wait') : ''}</div></div>`;
 }
+// Listados desde las estadísticas: cada barra, recuadro o fila del embudo abre los leads de ese grupo
+const GRUPOS = { L: 'En la lista', cont: 'Contactados', resp: 'Contestan', vids: 'Videollamada', inter: 'Interesados', tib: 'Tibios', noInt: 'No interesados', sin: 'Sin respuesta', video: 'Videollamada', cli: 'Clientes' };
+const grupoAttr = (canal, g) => ` data-grupo="${canal}:${g}" role="button" tabindex="0"`;
+function listaGrupo(canal, g) {
+  const s = statsCanal(canal);
+  if (g === 'sin') return s.cont.filter(l => !s.resp.includes(l));
+  if (g === 'video') return s.L.filter(l => ['videollamada', 'cliente'].includes(l.estado));
+  if (g === 'cli') return s.L.filter(l => l.estado === 'cliente');
+  return s[g] || [];
+}
+let LISTA = null;
+function openLista(canal, g) {
+  LISTA = { canal, g }; FICHA = { id: null, mode: 'det' };
+  const dlg = document.getElementById('dlg'); const L = listaGrupo(canal, g);
+  const nombreG = g === 'cont' && canal !== 'llamada' ? 'Enviados' : GRUPOS[g];
+  const what = l => g === 'tib' ? [l.tibio && l.tibio.motivo, l.tibio && l.tibio.retomar ? 'Retomar el ' + fmt(l.tibio.retomar) : ''].filter(Boolean).join('. ') : (l.dijo ? '«' + l.dijo + '»' : (l.proxima && l.proxima.accion) || (l.historial.length ? l.historial[l.historial.length - 1].t : ''));
+  dlg.innerHTML = `<div data-canal="${canal}"><div class="lhead"><div><h3>${esc(nombreG)} <small style="font-weight:400;color:var(--muted)">${L.length}</small></h3><p>${esc(NOMBRE[canal])}. Pulsa una clínica para abrir su ficha.</p></div><button class="x" id="close" aria-label="Cerrar">×</button></div>
+    <div class="lbody">${L.length ? L.map(l => rowHTML(l, { what: what(l) })).join('') : '<p class="vacio2">No hay ninguna en este grupo.</p>'}</div></div>`;
+  dlg.querySelector('#close').onclick = () => dlg.close();
+  dlg.querySelectorAll('.row[data-id]').forEach(b => b.onclick = () => { openLead(b.dataset.id); FICHA.back = true; pintaFicha(); });
+  if (!dlg.open) dlg.showModal();
+}
+function abreGrupo(el) { const [c, g] = el.dataset.grupo.split(':'); openLista(c, g); }
+document.addEventListener('click', e => { const el = e.target.closest('#view [data-grupo]'); if (el) abreGrupo(el); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('#view [data-grupo]')) { e.preventDefault(); abreGrupo(e.target); } });
 const LEYENDA = '<div class="legend2"><span><i style="background:var(--vid)"></i>Videollamada</span><span><i style="background:var(--int)"></i>Interesados</span><span><i style="background:var(--tib)"></i>Tibios</span><span><i style="background:var(--nope)"></i>No interesados</span><span><i style="background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)"></i>Sin respuesta</span></div>';
 function big3(s) {
-  return `<div class="big3"><div style="background:var(--vid-soft);color:var(--vid-ink)"><b>${s.vids.length}</b><span>Videollamada</span></div><div style="background:var(--int-soft);color:var(--int-ink)"><b>${s.inter.length}</b><span>Interesados</span></div><div style="background:var(--tib-soft);color:var(--tib-ink)"><b>${s.tib.length}</b><span>Tibios</span></div><div style="background:var(--nope-soft);color:var(--nope-ink)"><b>${s.noInt.length}</b><span>No interesados</span></div><div style="background:var(--surface-2);color:var(--muted)"><b>${s.cont.length - s.resp.length}</b><span>Sin respuesta</span></div></div>`;
+  const t = (g, bg, fg, v) => `<div style="background:${bg};color:${fg}"${grupoAttr(s.canal, g)} title="Pulsa para ver cuáles"><b>${v}</b><span>${GRUPOS[g]}</span></div>`;
+  return `<div class="big3">${t('vids', 'var(--vid-soft)', 'var(--vid-ink)', s.vids.length)}${t('inter', 'var(--int-soft)', 'var(--int-ink)', s.inter.length)}${t('tib', 'var(--tib-soft)', 'var(--tib-ink)', s.tib.length)}${t('noInt', 'var(--nope-soft)', 'var(--nope-ink)', s.noInt.length)}${t('sin', 'var(--surface-2)', 'var(--muted)', s.cont.length - s.resp.length)}</div>`;
 }
 function chCard(c) {
   const s = statsCanal(c);
@@ -489,7 +522,7 @@ function statsCanal(canal) {
   const video = L.filter(l => ['videollamada', 'cliente'].includes(l.estado)).length;
   const cli = L.filter(l => l.estado === 'cliente').length;
   const dias = resp.map(l => { const e = l.historial.find(h => /enviado|Mensaje 1|Llamada/i.test(h.t)); const r = l.historial.find(h => /^Respuesta|Contestó|Ha respondido|Videollamada agendada|No le interesa/.test(h.t)); return e && r ? Math.max(0, (new Date(r.f) - new Date(e.f)) / 864e5) : null; }).filter(x => x != null);
-  return { L, cont, resp, noInt, inter, vids, tib, video, cli, dias: dias.length ? (dias.reduce((a, b) => a + b, 0) / dias.length).toFixed(1) : null };
+  return { canal, L, cont, resp, noInt, inter, vids, tib, video, cli, dias: dias.length ? (dias.reduce((a, b) => a + b, 0) / dias.length).toFixed(1) : null };
 }
 
 // Actividad por día: cada paso hecho, envío, seguimiento o llamada cuenta
@@ -507,10 +540,10 @@ function colsHTML(data, canales) {
   <div class="axis"><span>${fmt(data[0].f)}</span><span>${fmt(data[Math.floor(data.length / 2)].f)}</span><span>Hoy</span></div>
   <div class="legend">${canales.map(c => `<span><i style="background:${COL[c]}"></i>${NOMBRE[c]}</span>`).join('')}</div>`;
 }
-const hbHTML = (items, opts = {}) => { const max = Math.max(1, ...items.map(i => i.v)); return `<div class="funnel">${items.map(i => `<div class="hb"${i.canal ? ` data-canal="${i.canal}"` : ''}><span class="l" title="${esc(i.l)}">${esc(i.l)}</span><span class="tr"><i style="width:${(i.v / max * 100).toFixed(1)}%${i.color ? ';background:' + i.color : ''}"></i></span><span class="v">${esc(i.t ?? i.v)}</span></div>`).join('')}</div>`; };
+const hbHTML = (items, opts = {}) => { const max = Math.max(1, ...items.map(i => i.v)); return `<div class="funnel">${items.map(i => `<div class="hb"${i.canal ? ` data-canal="${i.canal}"` : ''}${i.g ? grupoAttr(i.g[0], i.g[1]) + ' title="Pulsa para ver cuáles"' : ''}><span class="l" title="${esc(i.l)}">${esc(i.l)}</span><span class="tr"><i style="width:${(i.v / max * 100).toFixed(1)}%${i.color ? ';background:' + i.color : ''}"></i></span><span class="v">${esc(i.t ?? i.v)}</span></div>`).join('')}</div>`; };
 function embudo(canal) {
   const s = statsCanal(canal);
-  return hbHTML([{ l: 'En la lista', v: s.L.length }, { l: canal === 'llamada' ? 'Contactadas' : 'Enviados', v: s.cont.length }, { l: 'Contestan', v: s.resp.length }, { l: 'No interesados', v: s.noInt.length, color: 'var(--nope)' }, { l: 'Interesados', v: s.inter.length, color: 'var(--int)' }, { l: 'Tibios', v: s.tib.length, color: 'var(--tib)' }, { l: 'Videollamada', v: s.video, color: 'var(--vid)' }, { l: 'Clientes', v: s.cli, color: 'var(--vid-ink)' }]);
+  return hbHTML([{ l: 'En la lista', v: s.L.length, g: [canal, 'L'] }, { l: canal === 'llamada' ? 'Contactadas' : 'Enviados', v: s.cont.length, g: [canal, 'cont'] }, { l: 'Contestan', v: s.resp.length, g: [canal, 'resp'] }, { l: 'No interesados', v: s.noInt.length, color: 'var(--nope)', g: [canal, 'noInt'] }, { l: 'Interesados', v: s.inter.length, color: 'var(--int)', g: [canal, 'inter'] }, { l: 'Tibios', v: s.tib.length, color: 'var(--tib)', g: [canal, 'tib'] }, { l: 'Videollamada', v: s.video, color: 'var(--vid)', g: [canal, 'video'] }, { l: 'Clientes', v: s.cli, color: 'var(--vid-ink)', g: [canal, 'cli'] }]);
 }
 
 // ---------- Resumen ----------
@@ -678,7 +711,7 @@ function pintaFicha() {
     <div class="fhead"><div class="top"><div class="who"><span class="avbig">${esc(ini(l.nombre))}</span><div style="display:flex;flex-direction:column;gap:5px;min-width:0">
       <div class="chips"><span class="chip">${esc(nomCanal(l.canal))}</span><span class="pill ${l.estado}">${dijoNo(l) ? 'No interesado' : EST[l.estado]}</span>${esTibio(l) ? '<span class="pill" style="background:var(--tib-soft);color:var(--tib-ink)">Tibio' + (l.tibio && l.tibio.retomar ? ' · retomar ' + esc(fmt(l.tibio.retomar)) : '') + '</span>' : ''}</div>
       <h3>${esc(l.nombre)}</h3></div></div>
-      <div class="tools">${undoHTML()}${(MARCAS[l.id] || {}).descartado ? '<button class="btn sm" id="recuperar">Recuperar</button>' : l.estado !== 'descartado' ? '<button class="btn sm nope" id="descartar">Descartar</button>' : ''}<button class="x" id="close" aria-label="Cerrar">×</button></div></div>
+      <div class="tools">${undoHTML()}${(MARCAS[l.id] || {}).descartado ? '<button class="btn sm" id="recuperar">Recuperar</button>' : l.estado !== 'descartado' ? '<button class="btn sm nope" id="descartar">Descartar</button>' : ''}${FICHA.back && LISTA ? `<button class="btn sm" id="volver">← ${esc(GRUPOS[LISTA.g])}</button>` : ''}<button class="x" id="close" aria-label="Cerrar">×</button></div></div>
       <div class="contact">${tel ? `<span class="tel">${esc(tel)}</span><button class="btn sm" id="cptel">Copiar</button>${digits(l.whatsapp || tel) ? `<a class="btn wa sm" href="${esc(waLink(l.whatsapp || tel))}" target="_blank" rel="noopener">${WA_ICON}WhatsApp</a>` : ''}` : '<span class="hint">Sin teléfono</span>'}<span class="zona">${esc(extra)}</span>${btnLink(l.web, 'Web')}${btnLink(d.maps, 'Google Maps')}${btnLink(d.demoUrl, 'Su demo')}</div>
       ${stepper}
       ${l.canal === 'llamada' ? `<div class="modes"><button class="mode" data-m="det" aria-pressed="${!call}">Detalles</button><button class="mode call" data-m="call" aria-pressed="${call}">Llamada</button></div>` : ''}</div>
@@ -797,6 +830,7 @@ async function guardaMarca(id, cambios, etiqueta) {
 function bindFicha(l) {
   const dlg = document.getElementById('dlg'); const g = s => dlg.querySelector(s);
   g('#close').onclick = () => dlg.close();
+  if (g('#volver')) g('#volver').onclick = () => openLista(LISTA.canal, LISTA.g);
   dlg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { FICHA.mode = b.dataset.m; pintaFicha(); });
   if (g('#cptel')) g('#cptel').onclick = () => copy(l.telefono || l.whatsapp);
   dlg.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
