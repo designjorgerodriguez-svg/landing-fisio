@@ -458,6 +458,11 @@ dialog::backdrop{background:rgba(20,26,23,.38)}
 .bigtel{font-size:30px;font-weight:600;color:var(--fg)!important}
 .bub{border-radius:10px}
 .toast{border-radius:10px;font-weight:500}
+/* Modos Prueba y Llamada: fondo teñido para distinguirlos de la ficha normal */
+.callmode .fhead,.callmode .fbody,.prmode .fhead,.prmode .fbody{background:color-mix(in srgb,var(--c) 7%,var(--surface))}
+.callmode .fhead,.prmode .fhead{border-bottom-color:color-mix(in srgb,var(--c) 22%,var(--surface))}
+.callmode .box,.prmode .box{border-top-color:color-mix(in srgb,var(--c) 18%,var(--surface))}
+.callmode .msg,.prmode .msg,.callmode .note,.prmode .note{background:var(--surface)}
 @media (max-width:1100px){.g4:has(>.kpi)>.kpi:nth-child(3){border-left:0}.g4:has(>.kpi)>.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
 @media (max-width:860px){.side{border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}.fbody{gap:0}.fhead,.fbody{padding-left:18px;padding-right:18px}}
 </style>
