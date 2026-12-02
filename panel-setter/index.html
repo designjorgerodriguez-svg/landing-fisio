@@ -10,11 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --fondo:#F5F6F4; --papel:#FFFFFF; --tinta:#15171C; --gris:#666C77; --gris2:#9BA0AA;
-  --linea:#E3E5E2; --acento:#1D6B50; --acento-hondo:#0F4A36; --acento-suave:#E7F3EE;
+  --fondo:#F5F7FA; --papel:#FFFFFF; --tinta:#15171C; --gris:#666C77; --gris2:#9BA0AA;
+  --linea:#E3E6EC; --acento:#2453C8; --acento-hondo:#163A91; --acento-suave:#EAF0FC;
   --espera:#9A4A06; --espera-fondo:#FDF1E2; --espera-borde:#F1D2AB;
   --sube:#0E7A3E; --sube-fondo:#E6F4EC; --baja:#B42318; --baja-fondo:#FDECEA;
-  --o-lm:#257de0; --o-dm:#f47230; --o-hi:#00b894; --o-sin:#A7ACB5;
+  --o-lm:#2453C8; --o-dm:#f47230; --o-hi:#00b894; --o-sin:#A7ACB5;
   --r:12px; --menu:236px;
 }
 *{box-sizing:border-box}
@@ -48,7 +48,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 
 h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 .sub-titulo{color:var(--gris);margin:-10px 0 18px;font-size:14px}
-.pestanas{display:inline-flex;gap:2px;background:#ECEEEB;border-radius:10px;padding:3px;margin-bottom:16px;flex-wrap:wrap}
+.pestanas{display:inline-flex;gap:2px;background:#ECEFF4;border-radius:10px;padding:3px;margin-bottom:16px;flex-wrap:wrap}
 .pestanas a{padding:6px 14px;border-radius:8px;text-decoration:none;color:var(--gris);font-size:13.5px}
 .pestanas a[aria-current="page"]{background:var(--papel);color:var(--tinta);font-weight:600;box-shadow:0 1px 2px rgba(21,23,28,.08)}
 .filtros{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
@@ -74,7 +74,7 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 .kpi .n{font-size:42px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .kpi .l{color:#3A3F47;font-size:14px}
 .kpi .s{color:var(--gris);font-size:12.5px}
-.delta{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;margin-top:8px;background:#F0F1EE;color:var(--gris)}
+.delta{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;margin-top:8px;background:#EFF2F6;color:var(--gris)}
 .delta.sube{background:var(--sube-fondo);color:var(--sube)}
 .delta.baja{background:var(--baja-fondo);color:var(--baja)}
 .origenes{display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid var(--linea);margin-top:18px;padding-top:14px;font-size:13px;color:var(--gris)}
@@ -99,16 +99,16 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 .embudo{display:grid;gap:8px}
 .fase{display:grid;grid-template-columns:18px 160px 1fr;gap:10px;align-items:center;font-size:13.5px}
 .fase .num{color:var(--gris2)}
-.fase .pista{height:28px;background:#EEF0ED;border-radius:7px;position:relative;overflow:hidden}
+.fase .pista{height:28px;background:#EDF0F5;border-radius:7px;position:relative;overflow:hidden}
 .fase .relleno{height:100%;background:var(--acento);border-radius:7px}
 .fase .dato{position:absolute;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:600;white-space:nowrap}
 .fase .dato em{font-style:normal;font-weight:500;margin-left:6px}
 .fase .dato em.baja{color:var(--baja)} .fase .dato em.sube{color:var(--sube)}
 .fase .dato.dentro{color:#fff}
-.fase .dato.dentro em{color:#D5EDE2}
+.fase .dato.dentro em{color:#D6E2FA}
 
 .mapa{display:grid;grid-template-columns:18px repeat(24,1fr);gap:3px;font-size:10.5px;color:var(--gris2)}
-.mapa .c{aspect-ratio:1.25;border-radius:4px;background:#EEF0ED}
+.mapa .c{aspect-ratio:1.25;border-radius:4px;background:#EDF0F5}
 .mapa .c:hover{outline:2px solid var(--tinta);outline-offset:-1px}
 .mapa .h{text-align:center}
 .escala{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:12px;font-size:12px;color:var(--gris)}
@@ -122,12 +122,12 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 .tabla tr:last-child td{border-bottom:0}
 .tabla.izq th,.tabla.izq td{text-align:left}
 .tabla tbody tr.clic{cursor:pointer}
-.tabla tbody tr.clic:hover td{background:#FAFBFA}
+.tabla tbody tr.clic:hover td{background:#F8FAFD}
 .tabla .fuerte{font-weight:600}
 .tabla .sub{display:block;color:var(--gris);font-size:12px}
 .desplazable{overflow-x:auto}
 .boton{border:1px solid var(--linea);background:var(--papel);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--tinta)}
-.boton:hover{border-color:#C9CCC7}
+.boton:hover{border-color:#C5CCD8}
 .boton.lleno{background:var(--tinta);border-color:var(--tinta);color:#fff}
 .boton.texto{border:0;background:none;padding:0;color:var(--acento-hondo);text-decoration:underline;text-underline-offset:3px}
 
@@ -141,23 +141,23 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 .activador .tot{text-align:right}
 .activador .tot b{font-size:20px;font-weight:600;line-height:1}
 .activador .tot small{display:block;color:var(--gris);font-size:12px}
-.chip{display:inline-block;font-size:11.5px;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:2px;background:#F0F1EE;color:var(--gris)}
+.chip{display:inline-block;font-size:11.5px;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:2px;background:#EFF2F6;color:var(--gris)}
 .chip.mejor{background:var(--acento-suave);color:var(--acento-hondo)}
 .metrica{display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center;font-size:12.5px;color:var(--gris);margin-top:8px}
-.metrica .pista{height:7px;border-radius:4px;background:#EEF0ED;overflow:hidden}
+.metrica .pista{height:7px;border-radius:4px;background:#EDF0F5;overflow:hidden}
 .metrica .relleno{height:100%;border-radius:4px;background:var(--acento)}
-.metrica .relleno.suave{background:#8CC6AD}
+.metrica .relleno.suave{background:#97B4EC}
 .metrica .v{text-align:right;color:var(--tinta)}
 .metrica .v small{color:var(--gris);margin-left:5px}
 
 .barras{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .barras li{display:grid;grid-template-columns:150px 1fr 36px;gap:12px;align-items:center;font-size:13.5px}
-.barras .pista{height:9px;background:#EEF0ED;border-radius:5px;overflow:hidden}
+.barras .pista{height:9px;background:#EDF0F5;border-radius:5px;overflow:hidden}
 .barras .relleno{height:100%;background:var(--acento);border-radius:5px;min-width:3px}
 .barras .n{text-align:right;font-weight:600}
 
 /* Etapas */
-.etapa{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#F0F1EE;white-space:nowrap;color:#3A3F47}
+.etapa{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#EFF2F6;white-space:nowrap;color:#3A3F47}
 .etapa.jorge{background:var(--espera-fondo);color:var(--espera)}
 .etapa.aceptada{background:var(--acento);color:#fff}
 .etapa.propuesta{background:var(--acento-suave);color:var(--acento-hondo)}
@@ -173,7 +173,7 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 .chips button[aria-pressed="true"]{border-color:var(--tinta);color:var(--tinta);font-weight:500}
 .items{overflow-y:auto;flex:1}
 .item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linea);background:none;padding:12px 14px;cursor:pointer}
-.item:hover{background:#FAFBFA}
+.item:hover{background:#F8FAFD}
 .item[aria-current="true"]{background:var(--acento-suave)}
 .item .f1{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
 .item .f1 b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -183,7 +183,7 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 .cab-conv{padding:14px 18px;border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .cab-conv h3{margin:0;font-size:16px}
 .cab-conv p{margin:0;font-size:12.5px;color:var(--gris)}
-.cuerpo-conv{display:grid;grid-template-columns:1fr 250px;flex:1;min-height:0}
+.cuerpo-conv{display:grid;grid-template-columns:1fr 260px;flex:1;min-height:0}
 .chat{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--fondo)}
 .burbuja{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .burbuja.lead{background:var(--papel);border:1px solid var(--linea);align-self:flex-start;border-bottom-left-radius:4px}
@@ -213,12 +213,45 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 .datos-ag{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0}
 .datos-ag dt{color:var(--gris);font-size:12px}
 .datos-ag dd{margin:2px 0 0;font-weight:500}
-.estado-pill{display:inline-flex;align-items:center;font-size:12.5px;border-radius:999px;padding:2px 10px;background:#F0F1EE;color:var(--gris)}
+.estado-pill{display:inline-flex;align-items:center;font-size:12.5px;border-radius:999px;padding:2px 10px;background:#EFF2F6;color:var(--gris)}
 .estado-pill.on{background:var(--sube-fondo);color:var(--sube)}
 .estado-pill.off{background:var(--espera-fondo);color:var(--espera)}
 .recursos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .recursos .card{margin:0}
 .cita{background:var(--fondo);border-radius:9px;padding:10px 12px;font-size:13.5px;margin:12px 0}
+
+/* Edición */
+.acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.boton.azul{background:var(--acento);border-color:var(--acento);color:#fff}
+.boton.peligro{color:var(--baja)}
+.boton:disabled{opacity:.5;cursor:default}
+.boton.peq{padding:4px 9px;font-size:12.5px}
+dialog.modal{border:0;border-radius:14px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px rgba(21,23,28,.25)}
+dialog.modal::backdrop{background:rgba(21,23,28,.35)}
+.modal form{padding:22px 24px;display:grid;gap:14px}
+.modal h2{margin:0;font-size:17px}
+.modal .ayuda{color:var(--gris);font-size:13px;margin:-8px 0 0}
+.campo{display:grid;gap:5px;font-size:13px;color:#3A3F47}
+.campo input,.campo select,.campo textarea,.respuesta textarea,.editor{border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--papel);width:100%}
+.campo textarea{min-height:76px;resize:vertical}
+.campo small{color:var(--gris)}
+.dos-campos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.marcar{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.pie-modal{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.aviso-txt{background:var(--espera-fondo);color:var(--espera);border-radius:9px;padding:10px 12px;font-size:13px;margin:0}
+.interruptor{position:relative;width:40px;height:23px;border-radius:999px;border:0;background:#C9D0DC;cursor:pointer;flex:none;transition:background .15s}
+.interruptor::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .15s}
+.interruptor[aria-checked="true"]{background:var(--acento)}
+.interruptor[aria-checked="true"]::after{transform:translateX(17px)}
+.respuesta{border-top:1px solid var(--linea);padding:10px 12px;display:grid;gap:8px;background:var(--papel)}
+.respuesta textarea{min-height:60px;resize:vertical}
+.respuesta .fila{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--gris)}
+.editor{min-height:55vh;font-family:inherit;line-height:1.6;resize:vertical}
+.aviso-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;z-index:40;box-shadow:0 8px 24px rgba(21,23,28,.2)}
+.aviso-toast.error{background:var(--baja)}
+.chat-col{display:flex;flex-direction:column;min-height:0}
+.chat-col .chat{flex:1}
+.lleva{font-size:12px;color:var(--gris)}
 
 /* Acceso */
 .acceso{max-width:380px;margin:18vh auto 0;background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);padding:28px}
@@ -252,6 +285,7 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
   .tarea{grid-template-columns:1fr auto}
   .tarea .texto{grid-column:1/-1;grid-row:2}
   .datos-ag{grid-template-columns:1fr 1fr}
+  .dos-campos{grid-template-columns:1fr}
   .metrica{grid-template-columns:90px 1fr 70px}
   .barras li{grid-template-columns:100px 1fr 30px}
   .ocultar-movil{display:none}
@@ -301,6 +335,8 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
   </div>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
+<dialog class="modal" id="modal"></dialog>
+<div class="aviso-toast" id="toast" role="status" hidden></div>
 
 <script>
 // Dirección del webhook de datos de n8n. La rellena la publicación; en local se usa ?datos=archivo.json o ?demo
@@ -314,7 +350,7 @@ var ORIGENES = [
   { k: 'hi', n: 'Historias', c: 'var(--o-hi)' },
   { k: 'sin', n: 'Sin activador', c: 'var(--o-sin)' }
 ];
-var RAMPA = ['#E7F3EE', '#C3E2D4', '#8CC6AD', '#4FA383', '#1D6B50', '#0F4A36'];
+var RAMPA = ['#EAF0FC', '#C9D8F6', '#97B4EC', '#5F88DE', '#2E5DCB', '#173B8F'];
 var DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
 var memoria = {};
@@ -327,6 +363,73 @@ var params = new URLSearchParams(location.search);
 var modo = params.has('demo') ? 'demo' : params.get('datos') ? 'archivo' : 'vivo';
 var estado = { datos: null, dias: Number(guardado.get('setter_dias') || 30), orden: 'propuestas', filtroConv: 'todas', busca: '', buscaC: '', actualizado: null };
 var cacheConv = {};
+var ACCION = ENDPOINT + '-accion';
+var PANEL_URL = location.origin + location.pathname;
+var ocupado = false;
+
+function aviso(texto, error) {
+  var t = $('toast'); t.textContent = texto; t.className = 'aviso-toast' + (error ? ' error' : ''); t.hidden = false;
+  clearTimeout(aviso.t); aviso.t = setTimeout(function () { t.hidden = true; }, error ? 6000 : 3500);
+}
+// Manda una acción a n8n. En modo ejemplo se simula sobre los datos de la página.
+function accion(tipo, extra, simular) {
+  if (modo === 'archivo') { aviso('En la prueba local el panel es de solo lectura.', true); return Promise.reject(new Error('local')); }
+  if (modo === 'demo') { if (simular) simular(); aviso('Hecho. Con datos de ejemplo no se guarda nada.'); pintar(); return Promise.resolve({ ok: true }); }
+  if (ocupado) return Promise.reject(new Error('ocupado'));
+  ocupado = true;
+  var cuerpo = Object.assign({ clave: guardado.get('setter_clave') || '', tipo: tipo }, extra || {});
+  return fetch(ACCION, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) })
+    .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Respuesta no válida (' + r.status + ')' }; }); })
+    .then(function (r) {
+      ocupado = false;
+      if (!r.ok) throw new Error(r.error || 'No se ha podido guardar');
+      return refrescar().then(function () { return r; });
+    })
+    .catch(function (e) { ocupado = false; if (e.message !== 'ocupado') aviso(e.message, true); throw e; });
+}
+function buscarLead(id) { return estado.datos.leads.filter(function (l) { return l.id === id; })[0]; }
+function buscarActivador(id) { return (estado.datos.activadores || []).filter(function (a) { return a.id === id; })[0]; }
+
+/* Formulario de activador (lo usan Activadores y Recursos) */
+function abrirActivador(id) {
+  var a = id ? buscarActivador(id) : { activo: true, publico: 'entrenador' };
+  if (!a) return;
+  var pub = ['entrenador', 'readaptador', 'fisio online', 'clinica', 'otro'];
+  var m = $('modal');
+  m.innerHTML = '<form method="dialog" id="form-activador"><h2>' + (id ? 'Editar activador' : 'Nuevo activador') + '</h2>' +
+    '<p class="ayuda">Cuando alguien comente o escriba la palabra, el setter le pregunta a qué se dedica y le entrega el recurso con este mensaje.</p>' +
+    '<div class="dos-campos"><label class="campo">Palabra clave<input name="palabra" required maxlength="40" value="' + esc(a.palabra || '') + '" placeholder="ENTRENA"></label>' +
+    '<label class="campo">Para quién<select name="publico">' + pub.map(function (p) { return '<option value="' + p + '"' + (p === a.publico ? ' selected' : '') + '>' + mayus(p) + '</option>'; }).join('') + '</select></label></div>' +
+    '<label class="campo">Reel donde se pide<input name="reel" maxlength="200" value="' + esc(a.reel || '') + '" placeholder="4 cosas con Claude (entrenadores)"></label>' +
+    '<div class="dos-campos"><label class="campo">Nombre del recurso<input name="recurso" maxlength="200" value="' + esc(a.recurso || '') + '" placeholder="Guía de seguimiento online"></label>' +
+    '<label class="campo">Enlace<input name="enlace" type="url" maxlength="500" value="' + esc(a.enlace && a.enlace !== '#' ? a.enlace : '') + '" placeholder="https://drive.google.com/..."></label></div>' +
+    '<label class="campo">Mensaje con el que lo entrega<textarea name="mensaje_entrega" maxlength="1000">' + esc(a.mensaje || '') + '</textarea><small>Sin emojis, sin guiones y sin punto final, como escribes tú.</small></label>' +
+    '<label class="campo">De qué va el recurso<textarea name="resumen" maxlength="1000">' + esc(a.resumen || '') + '</textarea><small>Lo usa el setter para explicarlo si se lo preguntan.</small></label>' +
+    '<label class="marcar"><input type="checkbox" name="activo"' + (a.activo ? ' checked' : '') + '> Activo</label>' +
+    '<div class="pie-modal"><button class="boton" value="cancelar" formnovalidate>Cancelar</button><button class="boton azul" value="guardar" id="guardar-activador">Guardar</button></div></form>';
+  m.showModal();
+  $('form-activador').addEventListener('submit', function (e) {
+    if (e.submitter && e.submitter.value === 'cancelar') return;
+    e.preventDefault();
+    var f = e.target, v = { palabra: f.palabra.value, publico: f.publico.value, reel: f.reel.value, recurso: f.recurso.value, enlace: f.enlace.value, mensaje_entrega: f.mensaje_entrega.value, resumen: f.resumen.value, activo: f.activo.checked };
+    $('guardar-activador').disabled = true;
+    accion('activador_guardar', { id: id || undefined, values: v }, function () {
+      var nuevo = { id: id || 'ej_act_' + Date.now(), palabra: v.palabra.toUpperCase().replace(/\s+/g, ''), publico: v.publico, reel: v.reel, recurso: v.recurso, enlace: v.enlace, mensaje: v.mensaje_entrega, resumen: v.resumen, activo: v.activo };
+      if (id) Object.assign(buscarActivador(id), nuevo); else estado.datos.activadores.push(nuevo);
+    }).then(function () { m.close(); if (modo === 'vivo') aviso(id ? 'Activador guardado' : 'Activador creado'); })
+      .catch(function () { if ($('guardar-activador')) $('guardar-activador').disabled = false; });
+  });
+}
+function cambiarActivador(id, activo) {
+  accion('activador_estado', { id: id, activo: activo }, function () { buscarActivador(id).activo = activo; })
+    .then(function () { if (modo === 'vivo') aviso(activo ? 'Activador activado' : 'Activador pausado'); }).catch(function () {});
+}
+function borrarActivador(id) {
+  var a = buscarActivador(id);
+  if (!a || !confirm('Eliminar el activador ' + a.palabra + '? No se puede deshacer. Si solo quieres que deje de usarse, mejor páusalo.')) return;
+  accion('activador_borrar', { id: id }, function () { estado.datos.activadores = estado.datos.activadores.filter(function (x) { return x.id !== id; }); })
+    .then(function () { if (modo === 'vivo') aviso('Activador eliminado'); }).catch(function () {});
+}
 var $ = function (id) { return document.getElementById(id); };
 
 /* ---------- Utilidades ---------- */
@@ -416,7 +519,7 @@ function vistaGeneral() {
     '<div class="leyenda">' + ORIGENES.map(function (o) { return '<span><i class="punto" style="background:' + o.c + '"></i>' + o.n + '</span>'; }).join('') + '<span><i class="punto" style="background:var(--tinta)"></i>Propuestas</span></div>' +
     '<div class="grafica">' + graficaDiaria(L) + '</div></section>';
   h += '<section class="card"><div class="cab"><h2>Distribución por origen</h2><div class="total-dist"><b>' + n + '</b><small>en total</small></div></div>' +
-    '<div class="barra-apilada">' + (n ? porOrigen.filter(function (x) { return x.v; }).map(function (x) { return '<div style="flex:' + x.v + ';background:' + x.o.c + '" data-tip="' + esc(x.o.n + ': ' + x.v) + '"></div>'; }).join('') : '<div style="flex:1;background:#EEF0ED"></div>') + '</div>' +
+    '<div class="barra-apilada">' + (n ? porOrigen.filter(function (x) { return x.v; }).map(function (x) { return '<div style="flex:' + x.v + ';background:' + x.o.c + '" data-tip="' + esc(x.o.n + ': ' + x.v) + '"></div>'; }).join('') : '<div style="flex:1;background:#EDF0F5"></div>') + '</div>' +
     '<ul class="lista-origen">' + porOrigen.map(function (x) { return '<li><i class="punto" style="background:' + x.o.c + '"></i>' + x.o.n + '<b>' + x.v + '</b><small>' + fmtPct(Math.round(pct(x.v, n))) + '</small></li>'; }).join('') + '</ul></section></div>';
 
   h += '<div class="rejilla r-11"><section class="card"><h2>Embudo por fases</h2><p class="nota">Conversaciones que llegaron a cada fase y la caída desde la anterior.</p>' + embudo(L) + '</section>' +
@@ -462,7 +565,7 @@ function graficaDiaria(L) {
   var y = function (v) { return arriba + (H - arriba - abajo) * (1 - v / tope); };
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Conversaciones por día y origen">';
   for (var g = 0; g <= 4; g++) {
-    s += '<line x1="' + izq + '" x2="' + W + '" y1="' + y(g * paso) + '" y2="' + y(g * paso) + '" stroke="#ECEEEB"/>';
+    s += '<line x1="' + izq + '" x2="' + W + '" y1="' + y(g * paso) + '" y2="' + y(g * paso) + '" stroke="#ECEFF4"/>';
     s += '<text x="' + (izq - 6) + '" y="' + (y(g * paso) + 3.5) + '" text-anchor="end">' + g * paso + '</text>';
   }
   var cadaEtq = Math.max(1, Math.ceil(dias.length / 8));
@@ -614,10 +717,19 @@ function vistaConversaciones(id) {
   if (!sel) return h + '<p class="vacio centro">Elige una conversación para ver los mensajes.</p></div></div>';
   var datos = [['Etapa', sel.etapa], ['Palabra clave', sel.palabra], ['Reel', sel.reel], ['Se dedica a', mayus(sel.perfil)], ['Trabaja', mayus(sel.trabaja)], ['Mensajes a la semana', sel.mensajes_semana], ['Lo que le pasa', sel.dolor], ['Motivo del descarte', sel.motivo_descarte], ['Recurso enviado', sel.recurso ? 'Sí' : 'No'], ['Seguimiento enviado', sel.seguimiento ? 'Sí' : 'No'], ['Primer contacto', fmtFecha.format(new Date(sel.creado))]]
     .filter(function (p) { return p[1]; });
-  h += '<div class="cab-conv"><div><button class="boton volver" data-ir="#/conversaciones" style="margin-bottom:6px">Volver</button><h3>@' + esc(sel.usuario) + '</h3><p>' + esc(sel.palabra ? 'Llegó por ' + sel.palabra : 'Llegó por ' + datoOrigen(sel).n.toLowerCase()) + '</p></div>' + etapa(sel.etapa) + '</div>' +
-    '<div class="cuerpo-conv"><div class="chat" id="chat"><p class="vacio centro">Cargando mensajes</p></div><dl class="ficha">' + datos.map(function (p) { return '<dt>' + p[0] + '</dt><dd>' + esc(p[1]) + '</dd>'; }).join('') + '</dl></div></div></div>';
+  var ETQ = ORDEN.concat(['pasado a Jorge', 'descartado']);
+  h += '<div class="cab-conv"><div><button class="boton volver" data-ir="#/conversaciones" style="margin-bottom:6px">Volver</button><h3>@' + esc(sel.usuario) + '</h3><p>' + esc(sel.palabra ? 'Llegó por ' + sel.palabra : 'Llegó por ' + datoOrigen(sel).n.toLowerCase()) + '</p></div>' +
+    '<label class="ordenar">Etapa <select class="selector" id="cambiar-etapa" data-lead="' + esc(sel.id) + '">' + ETQ.map(function (e) { return '<option' + (e === sel.etapa ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></label></div>' +
+    '<div class="cuerpo-conv"><div class="chat-col"><div class="chat" id="chat"><p class="vacio centro">Cargando mensajes</p></div>' + cajaRespuesta(sel) + '</div><dl class="ficha">' + datos.map(function (p) { return '<dt>' + p[0] + '</dt><dd>' + esc(p[1]) + '</dd>'; }).join('') + '</dl></div></div></div>';
   setTimeout(function () { pintarChat(sel); }, 0);
   return h;
+}
+function cajaRespuesta(l) {
+  if (!l.conversacion) return '';
+  var tuya = l.lleva === 'jorge';
+  return '<form class="respuesta" id="form-respuesta" data-lead="' + esc(l.id) + '"><textarea id="texto-respuesta" placeholder="Escribe como Jorge" aria-label="Respuesta" maxlength="2000"></textarea>' +
+    '<div class="fila"><span class="lleva">' + (tuya ? 'La llevas tú: el setter está callado hasta que se la devuelvas.' : 'Al enviar, le llega por Instagram y el setter se calla en esta conversación.') + '</span>' +
+    '<div class="acciones">' + (tuya ? '<button class="boton" type="button" id="devolver" data-conv="' + esc(l.conversacion) + '">Devolver al setter</button>' : '') + '<button class="boton azul" type="submit">Enviar</button></div></div></form>';
 }
 function pintarChat(l) {
   cargarConversacion(l).then(function (c) {
@@ -655,38 +767,43 @@ function vistaTrabajo() {
 function vistaCerebro() {
   var a = estado.datos.agente;
   if (!a) return '<h1 class="titulo">Cerebro</h1><section class="card"><p class="vacio">No se ha podido leer el agente.</p></section>';
-  return '<h1 class="titulo">Cerebro</h1><p class="sub-titulo">Cómo piensa y escribe el setter. Se cambia desde Claude; aquí solo se consulta.</p>' +
+  return '<h1 class="titulo">Cerebro</h1><p class="sub-titulo">Cómo piensa y escribe el setter. Lo que guardes aquí lo usa desde el siguiente mensaje.</p>' +
     '<section class="card"><dl class="datos-ag"><div><dt>Nombre</dt><dd>' + esc(a.nombre) + '</dd></div><div><dt>Papel</dt><dd>' + esc(a.rol) + '</dd></div><div><dt>Modelo</dt><dd>' + esc(mayus(String(a.modelo || '').replace('claude-', '').replace(/-/g, ' '))) + '</dd></div><div><dt>Estado</dt><dd>' +
     (a.activo ? '<span class="estado-pill on">Activo</span>' : '<span class="estado-pill off">Sin canal conectado</span>') + '</dd></div></dl>' + (a.descripcion ? '<p class="cita">' + esc(a.descripcion) + '</p>' : '') + '</section>' +
-    '<section class="card"><h2>Instrucciones</h2><p class="nota">El guion completo con el que contesta.</p><div class="instrucciones">' + esc(a.instrucciones) + '</div></section>';
+    '<section class="card"><div class="cab"><div><h2>Instrucciones</h2><p class="nota">El guion completo con el que contesta.</p></div><div class="acciones"><button class="boton" id="deshacer-cerebro">Deshacer cambios</button><button class="boton azul" id="guardar-cerebro">Guardar instrucciones</button></div></div>' +
+    '<p class="aviso-txt" style="margin-bottom:12px">Cambia una cosa cada vez y prueba. Si lo editas aquí, díselo a Claude para que lo copie al archivo de instrucciones; si no, la próxima vez que suba el agente se perdería.</p>' +
+    '<textarea class="editor" id="editor-cerebro" aria-label="Instrucciones del setter">' + esc(a.instrucciones) + '</textarea></section>';
 }
 function vistaInstagram() {
   var c = estado.datos.canales || [];
   return '<h1 class="titulo">Instagram</h1><p class="sub-titulo">La cuenta por la que habla el setter.</p><section class="card">' +
     (c.length ? '<table class="tabla izq"><thead><tr><th>Canal</th><th>Cuenta</th><th>Estado</th></tr></thead><tbody>' + c.map(function (x) { return '<tr><td>' + esc(mayus(x.tipo)) + '</td><td>' + esc(x.cuenta) + '</td><td><span class="estado-pill on">' + esc(mayus(x.estado)) + '</span></td></tr>'; }).join('') + '</tbody></table>'
-      : '<div class="cab"><div><h2>@jorge.rodriguezf</h2><p class="nota" style="margin-bottom:0">Todavía sin conectar. Antes hay que desenganchar GHL y ManyChat, porque Meta solo deja contestar a una app por conversación.</p></div><span class="estado-pill off">Sin conectar</span></div>') + '</section>';
+      : '<div class="cab"><div><h2>@jorge.rodriguezf</h2><p class="nota" style="margin-bottom:0">Todavía sin conectar.</p></div><span class="estado-pill off">Sin conectar</span></div>' +
+        '<p class="aviso-txt" style="margin:14px 0">Antes de conectar, desengancha GHL (IG · CLAUDE ONLINE y Setter IG Online) y ManyChat de esta cuenta: Meta solo deja contestar a una app por conversación. En cuanto conectes, el setter empezará a contestar a gente real.</p>' +
+        '<button class="boton azul" id="conectar-ig">Conectar Instagram</button>') + '</section>';
 }
 function vistaActivadoresConfig() {
   var A = estado.datos.activadores || [], L = estado.datos.leads;
-  return '<h1 class="titulo">Activadores</h1><p class="sub-titulo">Palabras clave que, comentadas en un reel o escritas por DM, arrancan la conversación.</p><section class="card"><div class="desplazable"><table class="tabla izq"><thead><tr><th>Palabra</th><th>Reel</th><th class="ocultar-movil">Para</th><th class="ocultar-movil">Recurso</th><th>Estado</th><th>Conversaciones</th></tr></thead><tbody>' +
+  return '<div class="cab"><h1 class="titulo">Activadores</h1><button class="boton azul" data-nuevo-activador>Nuevo activador</button></div><p class="sub-titulo">Palabras clave que, comentadas en un reel o escritas por DM, arrancan la conversación. El setter las lee al momento: no hay que tocar nada más.</p><section class="card"><div class="desplazable"><table class="tabla izq"><thead><tr><th>Palabra</th><th>Reel</th><th class="ocultar-movil">Para</th><th class="ocultar-movil">Recurso</th><th>Conversaciones</th><th>Activo</th><th></th></tr></thead><tbody>' +
     A.map(function (a) {
-      return '<tr><td class="fuerte">' + esc(a.palabra) + '</td><td>' + esc(a.reel) + '</td><td class="ocultar-movil">' + esc(mayus(a.publico)) + '</td><td class="ocultar-movil">' + esc(a.recurso) + '</td><td>' + (a.activo ? '<span class="estado-pill on">Activo</span>' : '<span class="estado-pill">Pausado</span>') + '</td><td>' + L.filter(function (l) { return l.palabra === a.palabra; }).length + '</td></tr>';
-    }).join('') + '</tbody></table></div>' + (A.length ? '' : '<p class="vacio">Sin activadores.</p>') + '</section>';
+      return '<tr><td class="fuerte">' + esc(a.palabra) + '</td><td>' + esc(a.reel) + '</td><td class="ocultar-movil">' + esc(mayus(a.publico)) + '</td><td class="ocultar-movil">' + esc(a.recurso) + '</td><td>' + L.filter(function (l) { return l.palabra === a.palabra; }).length + '</td><td><button class="interruptor" role="switch" aria-checked="' + !!a.activo + '" aria-label="Activo ' + esc(a.palabra) + '" data-activador-estado="' + esc(a.id) + '"></button></td>' +
+        '<td><div class="acciones"><button class="boton peq" data-editar-activador="' + esc(a.id) + '">Editar</button><button class="boton peq peligro" data-borrar-activador="' + esc(a.id) + '">Eliminar</button></div></td></tr>';
+    }).join('') + '</tbody></table></div>' + (A.length ? '' : '<p class="vacio">Sin activadores. Crea el primero con «Nuevo activador».</p>') + '</section>';
 }
 function vistaSeguimientos() {
   var S = estado.datos.automatizaciones || [], env = estado.datos.leads.filter(function (l) { return l.seguimiento; }).length;
   return '<h1 class="titulo">Seguimientos</h1><p class="sub-titulo">Lo que el setter hace solo, sin que nadie le escriba.</p>' +
     '<section class="card"><div class="cab"><div><h2>Seguimientos enviados</h2><p class="nota" style="margin-bottom:0">Un único mensaje a quien deja de contestar, entre 20 y 23 h después, dentro de la ventana de 24 h de Instagram.</p></div><div class="total-dist"><b>' + env + '</b><small>en total</small></div></div></section>' +
-    '<section class="card"><h2>Automatizaciones</h2><p class="nota">En SignalCore.</p><div class="desplazable"><table class="tabla izq"><thead><tr><th>Nombre</th><th>Cuándo</th><th>Estado</th><th class="ocultar-movil">Próxima vez</th></tr></thead><tbody>' +
-    S.map(function (a) { return '<tr><td><span class="fuerte">' + esc(a.titulo) + '</span><span class="sub">' + esc(a.resumen) + '</span></td><td>' + esc(a.cuando) + '</td><td>' + (a.on ? '<span class="estado-pill on">Encendida</span>' : '<span class="estado-pill">Apagada</span>') + '</td><td class="ocultar-movil">' + (a.proxima ? fmtFecha.format(new Date(a.proxima)) : 'Al llegar un mensaje') + '</td></tr>'; }).join('') +
+    '<section class="card"><h2>Automatizaciones</h2><p class="nota">Si apagas «Registrar último mensaje», el seguimiento de las 20 h deja de saber cuándo escribió cada lead.</p><div class="desplazable"><table class="tabla izq"><thead><tr><th>Nombre</th><th>Cuándo</th><th>Encendida</th><th class="ocultar-movil">Próxima vez</th></tr></thead><tbody>' +
+    S.map(function (a) { return '<tr><td><span class="fuerte">' + esc(a.titulo) + '</span><span class="sub">' + esc(a.resumen) + '</span></td><td>' + esc(a.cuando) + '</td><td><button class="interruptor" role="switch" aria-checked="' + !!a.on + '" aria-label="Encender ' + esc(a.titulo) + '" data-auto="' + esc(a.nombre) + '"></button></td><td class="ocultar-movil">' + (a.proxima ? fmtFecha.format(new Date(a.proxima)) : 'Al llegar un mensaje') + '</td></tr>'; }).join('') +
     '</tbody></table></div></section>';
 }
 function vistaRecursos() {
   var A = estado.datos.activadores || [];
-  return '<h1 class="titulo">Recursos</h1><p class="sub-titulo">Lo que el setter entrega con cada palabra clave.</p><div class="recursos">' +
+  return '<div class="cab"><h1 class="titulo">Recursos</h1><button class="boton azul" data-nuevo-activador>Nuevo recurso</button></div><p class="sub-titulo">Lo que el setter entrega con cada palabra clave. Cada recurso va unido a su palabra.</p><div class="recursos">' +
     A.map(function (a) {
       return '<section class="card"><div class="cab"><h2>' + esc(a.recurso) + '</h2><span class="chip">' + esc(a.palabra) + '</span></div><p class="nota" style="margin:6px 0 0">' + esc(a.resumen || '') + '</p><p class="cita">' + esc(a.mensaje || '') + '</p>' +
-        (a.enlace && a.enlace !== '#' ? '<a class="boton" href="' + esc(a.enlace) + '" target="_blank" rel="noopener">Abrir recurso</a>' : '') + '</section>';
+        '<div class="acciones">' + (a.enlace && a.enlace !== '#' ? '<a class="boton" href="' + esc(a.enlace) + '" target="_blank" rel="noopener">Abrir recurso</a>' : '') + '<button class="boton" data-editar-activador="' + esc(a.id) + '">Editar</button>' + (a.activo ? '' : '<span class="chip">Pausado</span>') + '</div></section>';
     }).join('') + '</div>' + (A.length ? '' : '<p class="vacio">Sin recursos.</p>');
 }
 function vistaAjustes() {
@@ -775,6 +892,7 @@ function generarEjemplo() {
     { palabra: 'PAUTA', reel: '4 cosas con Claude (fisios online)', publico: 'fisio online', recurso: 'Guía de seguimiento online con Claude', enlace: '#', mensaje: 'Aquí la tienes, con el ejemplo de pautas de ejercicios', resumen: 'La misma guía, con ejemplos para fisios online.', activo: true },
     { palabra: 'DMS', reel: 'Lo que pierdes por no contestar a tiempo', publico: 'entrenador', recurso: 'Plantilla de respuestas rápidas', enlace: '#', mensaje: 'Aquí tienes la plantilla', resumen: 'Plantilla con las respuestas a las preguntas que más se repiten.', activo: false }
   ];
+  activadores.forEach(function (a, i) { a.id = 'ej_act_' + i; });
   var mgs = [[0, 6], [1, 3], [2, 2], [3, 1.2], [-1, 2.2], [-2, 1.2]];
   var nombres = ['coach.dani', 'alba.fit', 'readapta.marcos', 'lucia.entrena', 'fisio.pablo', 'sergio.pt', 'nerea.move', 'javi.strength', 'irene.readapta', 'mario.online', 'carla.coach', 'hugo.fisio', 'paula.fuerza', 'adrian.run', 'marta.pilates', 'dario.pt', 'elena.salud', 'raul.entreno', 'sara.mobility', 'victor.lift', 'ana.entrena', 'pedro.coach', 'laura.fisio', 'diego.fuerza'];
   var dolores = ['Le entran unos 40 mensajes a la semana y la mitad se quedan sin contestar', 'Contesta de noche después de entrenar y pierde a los que escriben por la mañana', 'Los anuncios traen mucha gente y no da abasto con los DMs', 'Hace llamadas de venta con gente que no está preparada', 'Tiene ManyChat pero solo manda el enlace y no filtra'];
@@ -818,8 +936,8 @@ function generarEjemplo() {
     _demo: true, generado_at: new Date().toISOString(), leads: leads, avisos: avisos, activadores: activadores,
     agente: { nombre: 'Setter IG Jorge', rol: 'Setter de Instagram de @jorge.rodriguezf', descripcion: 'Atiende los DMs y comentarios con palabra clave, entrega el recurso, cualifica, hace un seguimiento y te pasa a quien acepta la videollamada.', modelo: 'claude-haiku-5-5', activo: true, instrucciones: 'Ejemplo. En el panel real aquí aparecen las instrucciones completas del setter: cómo escribe, cómo empieza con cada palabra clave, cómo lleva la conversación, cuándo propone la videollamada y cuándo te avisa.' },
     automatizaciones: [
-      { titulo: 'Seguimiento a las 20 h', resumen: 'Un solo mensaje a quien deja de contestar, dentro de la ventana de 24 h de Instagram', on: true, cuando: 'Cada hora, minuto 17', proxima: new Date(Date.now() + 36e5).toISOString() },
-      { titulo: 'Registrar último mensaje del lead', resumen: 'Guarda la hora de cada mensaje que entra en la fila del lead', on: true, cuando: 'Con cada mensaje del lead', proxima: null }
+      { nombre: 'seguimiento', titulo: 'Seguimiento a las 20 h', resumen: 'Un solo mensaje a quien deja de contestar, dentro de la ventana de 24 h de Instagram', on: true, cuando: 'Cada hora, minuto 17', proxima: new Date(Date.now() + 36e5).toISOString() },
+      { nombre: 'registrar_mensaje', titulo: 'Registrar último mensaje del lead', resumen: 'Guarda la hora de cada mensaje que entra en la fila del lead', on: true, cuando: 'Con cada mensaje del lead', proxima: null }
     ],
     canales: [{ tipo: 'instagram', cuenta: '@jorge.rodriguezf', estado: 'conectado' }]
   };
@@ -828,6 +946,11 @@ function generarEjemplo() {
 /* ---------- Eventos ---------- */
 window.addEventListener('hashchange', function () { document.body.classList.remove('menu-abierto'); pintar(); if (location.hash.indexOf('#/conversaciones') !== 0) window.scrollTo(0, 0); });
 document.addEventListener('change', function (e) {
+  if (e.target.id === 'cambiar-etapa') {
+    var lid = e.target.dataset.lead, et = e.target.value;
+    accion('lead_actualizar', { id: lid, values: { etapa: et } }, function () { var l = buscarLead(lid); l.etapa = et; l.actualizado = new Date().toISOString(); })
+      .then(function () { if (modo === 'vivo') { aviso('Etapa cambiada'); pintar(); } }).catch(function () { pintar(); });
+  }
   if (e.target.id === 'rango') { estado.dias = Number(e.target.value); guardado.set('setter_dias', estado.dias); pintar(); }
   if (e.target.id === 'orden') { estado.orden = e.target.value; pintar(); }
 });
@@ -841,6 +964,39 @@ document.addEventListener('click', function (e) {
   var f = e.target.closest('[data-filtro]');
   if (f) { estado.filtroConv = f.dataset.filtro; pintar(); return; }
   if (e.target.closest('#exportar')) exportar();
+  if (e.target.closest('[data-nuevo-activador]')) abrirActivador(null);
+  var ed = e.target.closest('[data-editar-activador]'); if (ed) abrirActivador(ed.dataset.editarActivador);
+  var bo = e.target.closest('[data-borrar-activador]'); if (bo) borrarActivador(bo.dataset.borrarActivador);
+  var es = e.target.closest('[data-activador-estado]'); if (es) cambiarActivador(es.dataset.activadorEstado, es.getAttribute('aria-checked') !== 'true');
+  var au = e.target.closest('[data-auto]');
+  if (au) {
+    var nom = au.dataset.auto, on = au.getAttribute('aria-checked') !== 'true';
+    accion('automatizacion', { nombre: nom, on: on }, function () { estado.datos.automatizaciones.forEach(function (x) { if (x.nombre === nom) x.on = on; }); })
+      .then(function () { if (modo === 'vivo') aviso(on ? 'Automatización encendida' : 'Automatización apagada'); }).catch(function () {});
+  }
+  if (e.target.closest('#deshacer-cerebro')) $('editor-cerebro').value = estado.datos.agente.instrucciones;
+  if (e.target.closest('#guardar-cerebro')) {
+    var texto = $('editor-cerebro').value;
+    if (texto === estado.datos.agente.instrucciones) { aviso('No has cambiado nada'); return; }
+    if (!confirm('Guardar las instrucciones? El setter las usará desde el siguiente mensaje.')) return;
+    accion('instrucciones', { texto: texto }, function () { estado.datos.agente.instrucciones = texto; })
+      .then(function () { if (modo === 'vivo') aviso('Instrucciones guardadas'); }).catch(function () {});
+  }
+  var dv = e.target.closest('#devolver');
+  if (dv) {
+    var cid = dv.dataset.conv;
+    accion('devolver', { conversacion: cid }, function () { estado.datos.leads.forEach(function (x) { if (x.conversacion === cid) x.lleva = 'setter'; }); })
+      .then(function () { if (modo === 'vivo') aviso('El setter vuelve a contestar'); pintar(); }).catch(function () {});
+  }
+  if (e.target.closest('#conectar-ig')) {
+    if (!confirm('Has desenganchado ya GHL y ManyChat de @jorge.rodriguezf? Al conectar, el setter empezará a contestar a gente real.')) return;
+    if (modo !== 'vivo') { aviso('La conexión solo funciona en el panel en vivo.', true); return; }
+    accion('ig_login', { redirect_uri: PANEL_URL }).then(function (r) {
+      var d = r.datos || {}, url = typeof d === 'string' ? d : d.url || d.login_url || d.href;
+      if (!url) { aviso('SignalCore no ha devuelto la dirección para entrar en Instagram.', true); return; }
+      location.href = url;
+    }).catch(function () {});
+  }
   if (e.target.closest('#actualizar')) refrescar();
   if (e.target.closest('#a-ejemplo')) location.search = '?demo';
   if (e.target.closest('#a-reales')) location.search = '';
@@ -872,6 +1028,16 @@ document.addEventListener('mousemove', function (e) {
   tip.style.top = Math.min(e.clientY + 16, window.innerHeight - tip.offsetHeight - 8) + 'px';
   tip.style.opacity = 1;
 });
+document.addEventListener('submit', function (e) {
+  if (e.target.id !== 'form-respuesta') return;
+  e.preventDefault();
+  var l = buscarLead(e.target.dataset.lead), t = $('texto-respuesta').value.trim();
+  if (!l || !t) return;
+  if (/[\u2013\u2014]/.test(t) && !confirm('El mensaje lleva una raya. Enviarlo así?')) return;
+  accion('responder', { conversacion: l.conversacion, texto: t }, function () {
+    l.lleva = 'jorge'; (l._mensajes = l._mensajes || []).push({ quien: 'jorge', texto: t, at: new Date().toISOString() });
+  }).then(function () { if (modo === 'vivo') { aviso('Enviado'); delete cacheConv[l.conversacion]; pintar(); } }).catch(function () {});
+});
 $('form-acceso').addEventListener('submit', function (e) {
   e.preventDefault();
   guardado.set('setter_clave', $('clave').value.trim());
@@ -881,7 +1047,13 @@ $('form-acceso').addEventListener('submit', function (e) {
 $('ver-ejemplo').addEventListener('click', function () { location.search = '?demo'; });
 
 if (modo === 'vivo' && !guardado.get('setter_clave')) mostrarAcceso();
-else refrescar();
+else refrescar().then(function () {
+  if (modo === 'vivo' && params.get('code') && params.get('state') === 'panel') {
+    var code = params.get('code');
+    history.replaceState(null, '', PANEL_URL + '#/instagram');
+    accion('ig_conectar', { code: code, redirect_uri: PANEL_URL }).then(function () { aviso('Instagram conectado'); pintar(); }).catch(function () {});
+  }
+});
 setInterval(function () { if (modo !== 'demo' && !document.hidden && estado.datos) refrescar(); }, REFRESCO_MS);
 </script>
 </body>
