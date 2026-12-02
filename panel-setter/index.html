@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Setter de Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#F5F6F4; --papel:#FFFFFF; --tinta:#15171C; --gris:#666C77; --gris2:#9BA0AA;
+  --linea:#E3E5E2; --acento:#1D6B50; --acento-hondo:#0F4A36; --acento-suave:#E7F3EE;
+  --espera:#9A4A06; --espera-fondo:#FDF1E2; --espera-borde:#F1D2AB;
+  --sube:#0E7A3E; --sube-fondo:#E6F4EC; --baja:#B42318; --baja-fondo:#FDECEA;
+  --o-lm:#257de0; --o-dm:#f47230; --o-hi:#00b894; --o-sin:#A7ACB5;
+  --r:12px; --menu:236px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Instrument Sans",system-ui,sans-serif;background:var(--fondo);color:var(--tinta);font-size:14.5px;line-height:1.5;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--acento-hondo)}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Estructura */
+.app{display:grid;grid-template-columns:var(--menu) 1fr;min-height:100vh}
+.menu{background:var(--papel);border-right:1px solid var(--linea);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 12px;overflow-y:auto}
+.menu .logo{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;font-weight:600;font-size:15px}
+.menu .logo span.m{width:30px;height:30px;border-radius:9px;background:var(--acento);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.cuenta{border:1px solid var(--linea);border-radius:9px;padding:8px 10px;margin:0 2px 18px;font-size:13.5px}
+.cuenta small{color:var(--gris)}
+.grupo{font-size:12px;color:var(--gris2);font-weight:500;padding:0 10px;margin:6px 0}
+.menu nav{display:grid;gap:2px;margin-bottom:16px}
+.menu nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:#3A3F47;font-size:14px}
+.menu nav a:hover{background:var(--fondo)}
+.menu nav a[aria-current="page"]{background:var(--acento-suave);color:var(--acento-hondo);font-weight:600}
+.menu nav a .cuantos{margin-left:auto;background:var(--espera);color:#fff;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 7px}
+.menu .yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid var(--linea);font-size:13.5px}
+.menu .yo .av{width:32px;height:32px;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:600}
+.menu .yo small{display:block;color:var(--gris)}
+.principal{min-width:0;padding:26px 32px 70px;max-width:1240px}
+.barra-movil{display:none}
+
+h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
+.sub-titulo{color:var(--gris);margin:-10px 0 18px;font-size:14px}
+.pestanas{display:inline-flex;gap:2px;background:#ECEEEB;border-radius:10px;padding:3px;margin-bottom:16px;flex-wrap:wrap}
+.pestanas a{padding:6px 14px;border-radius:8px;text-decoration:none;color:var(--gris);font-size:13.5px}
+.pestanas a[aria-current="page"]{background:var(--papel);color:var(--tinta);font-weight:600;box-shadow:0 1px 2px rgba(21,23,28,.08)}
+.filtros{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.selector,.buscar{background:var(--papel);border:1px solid var(--linea);border-radius:8px;padding:7px 10px;font-size:13.5px}
+.buscar{min-width:260px}
+.etq-demo{font-size:12.5px;color:var(--acento-hondo);background:var(--acento-suave);padding:4px 10px;border-radius:999px}
+.estado{font-size:12.5px;color:var(--gris2);margin-left:auto}
+
+/* Tarjetas */
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);padding:20px 22px;margin-bottom:16px;min-width:0}
+.card h2{font-size:15px;font-weight:600;margin:0}
+.card .nota{color:var(--gris);font-size:13px;margin:2px 0 16px}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.rejilla{display:grid;gap:16px;margin-bottom:16px}
+.rejilla .card{margin-bottom:0}
+.r-21{grid-template-columns:2fr 1fr}
+.r-11{grid-template-columns:1fr 1fr}
+
+/* KPI */
+.periodo{font-size:12.5px;color:var(--gris);display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.periodo i{width:7px;height:7px;border-radius:50%;background:var(--acento);display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.kpi .n{font-size:42px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.kpi .l{color:#3A3F47;font-size:14px}
+.kpi .s{color:var(--gris);font-size:12.5px}
+.delta{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;margin-top:8px;background:#F0F1EE;color:var(--gris)}
+.delta.sube{background:var(--sube-fondo);color:var(--sube)}
+.delta.baja{background:var(--baja-fondo);color:var(--baja)}
+.origenes{display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid var(--linea);margin-top:18px;padding-top:14px;font-size:13px;color:var(--gris)}
+.origenes b{color:var(--tinta);font-weight:600;margin-right:4px}
+.punto{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+
+/* Gráficas */
+.leyenda{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.leyenda span{font-size:12px;background:var(--fondo);border-radius:999px;padding:3px 10px;color:#3A3F47}
+.grafica svg{display:block;width:100%;height:auto}
+.grafica text{font-size:10.5px;fill:var(--gris2);font-family:inherit}
+.barra-apilada{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px;margin:4px 0 16px}
+.barra-apilada div{min-width:2px}
+.lista-origen{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:13.5px}
+.lista-origen li{display:flex;align-items:center}
+.lista-origen li b{margin-left:auto;font-weight:600}
+.lista-origen li small{color:var(--gris);width:52px;text-align:right}
+.total-dist{text-align:right}
+.total-dist b{font-size:24px;font-weight:600;display:block;line-height:1}
+.total-dist small{color:var(--gris);font-size:12px}
+
+.embudo{display:grid;gap:8px}
+.fase{display:grid;grid-template-columns:18px 160px 1fr;gap:10px;align-items:center;font-size:13.5px}
+.fase .num{color:var(--gris2)}
+.fase .pista{height:28px;background:#EEF0ED;border-radius:7px;position:relative;overflow:hidden}
+.fase .relleno{height:100%;background:var(--acento);border-radius:7px}
+.fase .dato{position:absolute;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:600;white-space:nowrap}
+.fase .dato em{font-style:normal;font-weight:500;margin-left:6px}
+.fase .dato em.baja{color:var(--baja)} .fase .dato em.sube{color:var(--sube)}
+.fase .dato.dentro{color:#fff}
+.fase .dato.dentro em{color:#D5EDE2}
+
+.mapa{display:grid;grid-template-columns:18px repeat(24,1fr);gap:3px;font-size:10.5px;color:var(--gris2)}
+.mapa .c{aspect-ratio:1.25;border-radius:4px;background:#EEF0ED}
+.mapa .c:hover{outline:2px solid var(--tinta);outline-offset:-1px}
+.mapa .h{text-align:center}
+.escala{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:12px;font-size:12px;color:var(--gris)}
+.escala span{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* Tablas */
+.tabla{width:100%;border-collapse:collapse;font-size:13.5px}
+.tabla th{font-weight:500;color:var(--gris);font-size:12.5px;text-align:right;padding:0 10px 10px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.tabla td{padding:10px;border-bottom:1px solid var(--linea);text-align:right}
+.tabla th:first-child,.tabla td:first-child{text-align:left;padding-left:0}
+.tabla tr:last-child td{border-bottom:0}
+.tabla.izq th,.tabla.izq td{text-align:left}
+.tabla tbody tr.clic{cursor:pointer}
+.tabla tbody tr.clic:hover td{background:#FAFBFA}
+.tabla .fuerte{font-weight:600}
+.tabla .sub{display:block;color:var(--gris);font-size:12px}
+.desplazable{overflow-x:auto}
+.boton{border:1px solid var(--linea);background:var(--papel);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--tinta)}
+.boton:hover{border-color:#C9CCC7}
+.boton.lleno{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.boton.texto{border:0;background:none;padding:0;color:var(--acento-hondo);text-decoration:underline;text-underline-offset:3px}
+
+/* Activadores */
+.ordenar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gris)}
+.activador{padding:16px 0;border-bottom:1px solid var(--linea)}
+.activador:last-child{border-bottom:0;padding-bottom:0}
+.activador .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.activador h3{font-size:14.5px;margin:0;font-weight:600}
+.activador .reel{color:var(--gris);font-size:12.5px}
+.activador .tot{text-align:right}
+.activador .tot b{font-size:20px;font-weight:600;line-height:1}
+.activador .tot small{display:block;color:var(--gris);font-size:12px}
+.chip{display:inline-block;font-size:11.5px;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:2px;background:#F0F1EE;color:var(--gris)}
+.chip.mejor{background:var(--acento-suave);color:var(--acento-hondo)}
+.metrica{display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center;font-size:12.5px;color:var(--gris);margin-top:8px}
+.metrica .pista{height:7px;border-radius:4px;background:#EEF0ED;overflow:hidden}
+.metrica .relleno{height:100%;border-radius:4px;background:var(--acento)}
+.metrica .relleno.suave{background:#8CC6AD}
+.metrica .v{text-align:right;color:var(--tinta)}
+.metrica .v small{color:var(--gris);margin-left:5px}
+
+.barras{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.barras li{display:grid;grid-template-columns:150px 1fr 36px;gap:12px;align-items:center;font-size:13.5px}
+.barras .pista{height:9px;background:#EEF0ED;border-radius:5px;overflow:hidden}
+.barras .relleno{height:100%;background:var(--acento);border-radius:5px;min-width:3px}
+.barras .n{text-align:right;font-weight:600}
+
+/* Etapas */
+.etapa{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#F0F1EE;white-space:nowrap;color:#3A3F47}
+.etapa.jorge{background:var(--espera-fondo);color:var(--espera)}
+.etapa.aceptada{background:var(--acento);color:#fff}
+.etapa.propuesta{background:var(--acento-suave);color:var(--acento-hondo)}
+.etapa.descartado{color:var(--gris2)}
+
+/* Conversaciones */
+.bandeja{display:grid;grid-template-columns:330px 1fr;background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);height:calc(100vh - 130px);min-height:480px;overflow:hidden}
+.bandeja .lista{border-right:1px solid var(--linea);display:flex;flex-direction:column;min-height:0}
+.bandeja .lista .arriba{padding:12px;border-bottom:1px solid var(--linea);display:grid;gap:8px}
+.bandeja .lista .arriba .buscar{min-width:0;width:100%}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips button{border:1px solid var(--linea);background:var(--papel);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--gris);cursor:pointer}
+.chips button[aria-pressed="true"]{border-color:var(--tinta);color:var(--tinta);font-weight:500}
+.items{overflow-y:auto;flex:1}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linea);background:none;padding:12px 14px;cursor:pointer}
+.item:hover{background:#FAFBFA}
+.item[aria-current="true"]{background:var(--acento-suave)}
+.item .f1{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+.item .f1 b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .f1 small{color:var(--gris);white-space:nowrap}
+.item .f2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:12.5px;color:var(--gris)}
+.detalle{display:flex;flex-direction:column;min-width:0;min-height:0}
+.cab-conv{padding:14px 18px;border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cab-conv h3{margin:0;font-size:16px}
+.cab-conv p{margin:0;font-size:12.5px;color:var(--gris)}
+.cuerpo-conv{display:grid;grid-template-columns:1fr 250px;flex:1;min-height:0}
+.chat{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--fondo)}
+.burbuja{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.burbuja.lead{background:var(--papel);border:1px solid var(--linea);align-self:flex-start;border-bottom-left-radius:4px}
+.burbuja.setter{background:var(--acento);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.burbuja.jorge{background:var(--tinta);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.burbuja small{display:block;font-size:11px;opacity:.72;margin-top:4px}
+.ficha{border-left:1px solid var(--linea);padding:16px;overflow-y:auto;font-size:13px;margin:0}
+.ficha dt{color:var(--gris);font-size:12px;margin-top:10px}
+.ficha dt:first-child{margin-top:0}
+.ficha dd{margin:1px 0 0}
+.vacio{color:var(--gris);font-size:13.5px;margin:0}
+.centro{margin:auto;text-align:center;padding:30px}
+.volver{display:none}
+
+/* Mi trabajo */
+.tarea{display:grid;grid-template-columns:170px 1fr auto;gap:16px;align-items:start;padding:13px 0;border-bottom:1px solid var(--linea);text-decoration:none;color:inherit}
+.tarea:last-child{border-bottom:0}
+.tarea:hover .quien{text-decoration:underline}
+.tarea .quien{font-weight:600;overflow-wrap:anywhere}
+.tarea .texto{color:#3A3F47}
+.tarea .cuando{color:var(--gris);font-size:12.5px;white-space:nowrap}
+.card.espera{border-color:var(--espera-borde);background:#FFFCF8}
+.card.espera h2{color:var(--espera)}
+
+/* Configuración */
+.instrucciones{white-space:pre-wrap;font-size:13.5px;line-height:1.6;background:var(--fondo);border-radius:9px;padding:16px;max-height:60vh;overflow-y:auto}
+.datos-ag{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0}
+.datos-ag dt{color:var(--gris);font-size:12px}
+.datos-ag dd{margin:2px 0 0;font-weight:500}
+.estado-pill{display:inline-flex;align-items:center;font-size:12.5px;border-radius:999px;padding:2px 10px;background:#F0F1EE;color:var(--gris)}
+.estado-pill.on{background:var(--sube-fondo);color:var(--sube)}
+.estado-pill.off{background:var(--espera-fondo);color:var(--espera)}
+.recursos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.recursos .card{margin:0}
+.cita{background:var(--fondo);border-radius:9px;padding:10px 12px;font-size:13.5px;margin:12px 0}
+
+/* Acceso */
+.acceso{max-width:380px;margin:18vh auto 0;background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);padding:28px}
+.acceso h1{font-size:18px;margin:0 0 6px}
+.acceso p{color:var(--gris);font-size:14px;margin:0 0 18px}
+.acceso input{width:100%;padding:10px 12px;border:1px solid var(--linea);border-radius:8px;margin-bottom:10px}
+.error{color:var(--baja);font-size:13.5px;min-height:1.4em;margin:0 0 8px}
+.tip{position:fixed;pointer-events:none;background:var(--tinta);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;z-index:30;opacity:0;white-space:pre}
+
+@media (max-width:1000px){
+  .r-21,.r-11{grid-template-columns:1fr}
+  .cuerpo-conv{grid-template-columns:1fr}
+  .ficha{display:none}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .menu{position:fixed;inset:0 auto 0 0;width:260px;z-index:25;transform:translateX(-100%);transition:transform .2s}
+  body.menu-abierto .menu{transform:none;box-shadow:0 0 0 100vmax rgba(21,23,28,.3)}
+  .barra-movil{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--papel);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:10}
+  .barra-movil button{border:0;background:none;padding:4px;cursor:pointer;display:flex}
+  .principal{padding:18px 16px 50px}
+  h1.titulo{font-size:23px}
+  .kpis{grid-template-columns:1fr;gap:14px}
+  .kpi .n{font-size:34px}
+  .fase{grid-template-columns:14px 100px 1fr}
+  .mapa{gap:2px;font-size:9px;grid-template-columns:14px repeat(24,1fr)}
+  .bandeja{grid-template-columns:1fr;height:calc(100vh - 140px)}
+  .bandeja.con-detalle .lista{display:none}
+  .bandeja:not(.con-detalle) .detalle{display:none}
+  .volver{display:inline-flex}
+  .tarea{grid-template-columns:1fr auto}
+  .tarea .texto{grid-column:1/-1;grid-row:2}
+  .datos-ag{grid-template-columns:1fr 1fr}
+  .metrica{grid-template-columns:90px 1fr 70px}
+  .barras li{grid-template-columns:100px 1fr 30px}
+  .ocultar-movil{display:none}
+  .buscar{min-width:0;flex:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="acceso" id="acceso" hidden>
+  <h1>Setter de Instagram</h1>
+  <p>Escribe la clave del panel. Se queda guardada en este navegador.</p>
+  <form id="form-acceso">
+    <input id="clave" type="password" autocomplete="current-password" aria-label="Clave del panel" placeholder="Clave" required>
+    <p class="error" id="error-acceso"></p>
+    <button class="boton lleno" type="submit">Entrar</button>
+  </form>
+  <p style="margin:18px 0 0"><button class="boton texto" type="button" id="ver-ejemplo">Ver con datos de ejemplo</button></p>
+</section>
+
+<div class="app" id="app" hidden>
+  <aside class="menu" id="menu">
+    <div class="logo"><span class="m" aria-hidden="true">S</span>Setter IG</div>
+    <div class="cuenta">@jorge.rodriguezf<br><small>Instagram</small></div>
+    <div class="grupo">Trabajo</div>
+    <nav aria-label="Trabajo">
+      <a href="#/metricas"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Métricas</a>
+      <a href="#/contactos"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>Contactos</a>
+      <a href="#/conversaciones"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Conversaciones<span class="cuantos" id="cuantos-conv" hidden></span></a>
+      <a href="#/trabajo"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Mi trabajo<span class="cuantos" id="cuantos-trabajo" hidden></span></a>
+    </nav>
+    <div class="grupo">Configuración</div>
+    <nav aria-label="Configuración">
+      <a href="#/cerebro"><svg class="i" viewBox="0 0 24 24"><path d="M12 5a3 3 0 0 0-5.6-1.5A3 3 0 0 0 4 8a3 3 0 0 0 0 5 3 3 0 0 0 3 4 3 3 0 0 0 5 1zM12 5a3 3 0 0 1 5.6-1.5A3 3 0 0 1 20 8a3 3 0 0 1 0 5 3 3 0 0 1-3 4 3 3 0 0 1-5 1z"/></svg>Cerebro</a>
+      <a href="#/instagram"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Instagram</a>
+      <a href="#/activadores"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Activadores</a>
+      <a href="#/seguimientos"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Seguimientos</a>
+      <a href="#/recursos"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Recursos</a>
+      <a href="#/ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ajustes</a>
+    </nav>
+    <div class="yo"><span class="av" aria-hidden="true">JR</span><div>Jorge Rodríguez<small>Administrador</small></div></div>
+  </aside>
+  <div>
+    <div class="barra-movil"><button id="abrir-menu" aria-label="Abrir menú"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Setter IG</b></div>
+    <main class="principal" id="vista"></main>
+  </div>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+// Dirección del webhook de datos de n8n. La rellena la publicación; en local se usa ?datos=archivo.json o ?demo
+var ENDPOINT = 'https://n8n-n8n.gactp4.easypanel.host/webhook/setter-panel-2599ffc87083';
+var REFRESCO_MS = 60000;
+var ORDEN = ['nuevo', 'conversando', 'dolor detectado', 'videollamada propuesta', 'videollamada aceptada'];
+var FASES = ['Entra', 'Contesta', 'Cuenta su problema', 'Videollamada propuesta', 'Videollamada aceptada'];
+var ORIGENES = [
+  { k: 'lm', n: 'Lead magnets', c: 'var(--o-lm)' },
+  { k: 'dm', n: 'DM directo', c: 'var(--o-dm)' },
+  { k: 'hi', n: 'Historias', c: 'var(--o-hi)' },
+  { k: 'sin', n: 'Sin activador', c: 'var(--o-sin)' }
+];
+var RAMPA = ['#E7F3EE', '#C3E2D4', '#8CC6AD', '#4FA383', '#1D6B50', '#0F4A36'];
+var DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+var memoria = {};
+var guardado = {
+  get: function (k) { try { return localStorage.getItem(k); } catch (e) { return memoria[k] || null; } },
+  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { memoria[k] = String(v); } },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) { delete memoria[k]; } }
+};
+var params = new URLSearchParams(location.search);
+var modo = params.has('demo') ? 'demo' : params.get('datos') ? 'archivo' : 'vivo';
+var estado = { datos: null, dias: Number(guardado.get('setter_dias') || 30), orden: 'propuestas', filtroConv: 'todas', busca: '', buscaC: '', actualizado: null };
+var cacheConv = {};
+var $ = function (id) { return document.getElementById(id); };
+
+/* ---------- Utilidades ---------- */
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function pct(a, b) { return b ? Math.round(a * 1000 / b) / 10 : 0; }
+function fmtPct(v) { return String(v).replace('.', ',') + ' %'; }
+function mayus(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+var fmtFecha = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+var fmtCorta = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', year: 'numeric' });
+var fmtDiaClave = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' });
+var fmtPartes = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', hourCycle: 'h23' });
+function diaHora(iso) {
+  var p = {};
+  fmtPartes.formatToParts(new Date(iso)).forEach(function (x) { p[x.type] = x.value; });
+  return { dia: { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[p.weekday], hora: Number(p.hour) % 24 };
+}
+function hace(iso) {
+  if (!iso) return '';
+  var m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return 'ahora';
+  if (m < 60) return 'hace ' + m + ' min';
+  var h = Math.round(m / 60);
+  if (h < 24) return 'hace ' + h + ' h';
+  var d = Math.round(h / 24);
+  return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+}
+function origen(l) { return l.palabra ? 'lm' : l.via === 'historia' ? 'hi' : l.via === 'dm' ? 'dm' : 'sin'; }
+function datoOrigen(l) { var k = origen(l); return ORIGENES.filter(function (o) { return o.k === k; })[0]; }
+// Hasta dónde ha llegado cada lead (0 entra ... 4 acepta videollamada).
+function nivel(l) {
+  var i = ORDEN.indexOf(l.etapa);
+  if (i >= 0) return l.dolor && i < 2 ? 2 : i;
+  return l.dolor ? 2 : 1;
+}
+function claseEtapa(e) {
+  return e === 'pasado a Jorge' ? 'jorge' : e === 'videollamada aceptada' ? 'aceptada' : e === 'videollamada propuesta' ? 'propuesta' : e === 'descartado' ? 'descartado' : '';
+}
+function etapa(e) { return '<span class="etapa ' + claseEtapa(e) + '">' + esc(e) + '</span>'; }
+function enVentana(lista, desfase) {
+  if (!estado.dias) return desfase ? [] : lista;
+  var fin = Date.now() - desfase * estado.dias * 864e5, ini = fin - estado.dias * 864e5;
+  return lista.filter(function (l) { var t = new Date(l.creado).getTime(); return t >= ini && t < fin; });
+}
+function cuenta(lista, min) { return lista.filter(function (l) { return nivel(l) >= min; }).length; }
+function delta(ahora, antes, esPp, hayAntes) {
+  if (!estado.dias) return '';
+  if (esPp) {
+    if (!hayAntes) return '<span class="delta">Sin datos del periodo anterior</span>';
+    var d = Math.round((ahora - antes) * 10) / 10;
+    return '<span class="delta ' + (d > 0 ? 'sube' : d < 0 ? 'baja' : '') + '">' + (d > 0 ? '+' : '') + String(d).replace('.', ',') + ' pp vs periodo anterior</span>';
+  }
+  if (!antes) return '<span class="delta">Sin datos del periodo anterior</span>';
+  var v = Math.round((ahora - antes) * 100 / antes);
+  return '<span class="delta ' + (v > 0 ? 'sube' : v < 0 ? 'baja' : '') + '">' + (v > 0 ? '+' : '') + v + ' % vs periodo anterior</span>';
+}
+function textoPeriodo() {
+  if (!estado.dias) return 'desde el principio';
+  return fmtCorta.format(new Date(Date.now() - estado.dias * 864e5)) + ' a ' + fmtCorta.format(new Date());
+}
+function filtroRango() {
+  return '<div class="filtros"><select class="selector" id="rango" aria-label="Periodo">' +
+    [[7, 'Últimos 7 días'], [30, 'Últimos 30 días'], [90, 'Últimos 90 días'], [0, 'Todo']].map(function (o) {
+      return '<option value="' + o[0] + '"' + (o[0] === estado.dias ? ' selected' : '') + '>' + o[1] + '</option>';
+    }).join('') + '</select>' + (modo === 'demo' ? '<span class="etq-demo">Datos de ejemplo</span>' : '') +
+    '<span class="estado">' + (estado.actualizado ? 'Actualizado ' + hace(estado.actualizado) : '') + '</span></div>';
+}
+function pestanas(actual) {
+  return '<nav class="pestanas" aria-label="Vistas de métricas">' + [['general', 'General'], ['origen', 'Por origen'], ['activadores', 'Activadores'], ['perfiles', 'Perfiles']].map(function (p) {
+    return '<a href="#/metricas/' + p[0] + '"' + (p[0] === actual ? ' aria-current="page"' : '') + '>' + p[1] + '</a>';
+  }).join('') + '</nav>';
+}
+function esperan() { return estado.datos.leads.filter(function (l) { return l.etapa === 'pasado a Jorge'; }); }
+
+/* ---------- Métricas: General ---------- */
+function vistaGeneral() {
+  var L = enVentana(estado.datos.leads, 0), P = enVentana(estado.datos.leads, 1);
+  var n = L.length, prop = cuenta(L, 3), ag = cuenta(L, 4);
+  var porOrigen = ORIGENES.map(function (o) { return { o: o, v: L.filter(function (l) { return origen(l) === o.k; }).length }; });
+  var h = '<h1 class="titulo">Métricas</h1>' + pestanas('general') + filtroRango();
+  h += '<section class="card"><div class="periodo"><i></i>General, ' + textoPeriodo() + '</div><div class="kpis">' +
+    '<div class="kpi"><div class="n">' + n + '</div><div class="l">Conversaciones nuevas</div><div class="s">&nbsp;</div>' + delta(n, P.length) + '</div>' +
+    '<div class="kpi"><div class="n">' + prop + '</div><div class="l">Propuestas de videollamada</div><div class="s">' + fmtPct(pct(prop, n)) + ' de las conversaciones</div>' + delta(prop, cuenta(P, 3)) + '</div>' +
+    '<div class="kpi"><div class="n">' + ag + '</div><div class="l">Videollamadas aceptadas</div><div class="s">' + fmtPct(pct(ag, n)) + ' de las conversaciones</div>' + delta(ag, cuenta(P, 4)) + '</div>' +
+    '</div><div class="origenes">' + porOrigen.map(function (x) { return '<span><i class="punto" style="background:' + x.o.c + '"></i><b>' + x.v + '</b>' + x.o.n + '</span>'; }).join('') + '</div></section>';
+
+  h += '<div class="rejilla r-21"><section class="card"><h2>Evolución diaria</h2><p class="nota">Conversaciones por origen; el punto marca los días con propuestas de videollamada.</p>' +
+    '<div class="leyenda">' + ORIGENES.map(function (o) { return '<span><i class="punto" style="background:' + o.c + '"></i>' + o.n + '</span>'; }).join('') + '<span><i class="punto" style="background:var(--tinta)"></i>Propuestas</span></div>' +
+    '<div class="grafica">' + graficaDiaria(L) + '</div></section>';
+  h += '<section class="card"><div class="cab"><h2>Distribución por origen</h2><div class="total-dist"><b>' + n + '</b><small>en total</small></div></div>' +
+    '<div class="barra-apilada">' + (n ? porOrigen.filter(function (x) { return x.v; }).map(function (x) { return '<div style="flex:' + x.v + ';background:' + x.o.c + '" data-tip="' + esc(x.o.n + ': ' + x.v) + '"></div>'; }).join('') : '<div style="flex:1;background:#EEF0ED"></div>') + '</div>' +
+    '<ul class="lista-origen">' + porOrigen.map(function (x) { return '<li><i class="punto" style="background:' + x.o.c + '"></i>' + x.o.n + '<b>' + x.v + '</b><small>' + fmtPct(Math.round(pct(x.v, n))) + '</small></li>'; }).join('') + '</ul></section></div>';
+
+  h += '<div class="rejilla r-11"><section class="card"><h2>Embudo por fases</h2><p class="nota">Conversaciones que llegaron a cada fase y la caída desde la anterior.</p>' + embudo(L) + '</section>' +
+    '<section class="card"><h2>Patrones por hora</h2>' + mapaHoras(L) + '</section></div>';
+
+  var dias = porDia(L).slice().reverse().filter(function (d) { return d.total; });
+  h += '<section class="card"><div class="cab"><div><h2>Detalle por día</h2><p class="nota">Conversaciones que empezaron cada día.</p></div><button class="boton" id="exportar"' + (dias.length ? '' : ' disabled') + '><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar a Excel</button></div>' +
+    (dias.length ? '<div class="desplazable"><table class="tabla"><thead><tr><th>Fecha</th><th>Total</th>' + ORIGENES.map(function (o) { return '<th>' + o.n + '</th>'; }).join('') + '<th>Propuestas</th><th>Aceptadas</th></tr></thead><tbody>' +
+      dias.map(function (d) {
+        return '<tr><td>' + fmtCorta.format(new Date(d.clave + 'T12:00:00')) + '</td><td class="fuerte">' + d.total + '</td>' + ORIGENES.map(function (o) { return '<td>' + d[o.k] + '</td>'; }).join('') + '<td>' + d.prop + '</td><td>' + d.ag + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="vacio">Sin conversaciones en este periodo.</p>') + '</section>';
+  return h;
+}
+
+function porDia(L) {
+  var ini;
+  if (estado.dias) ini = Date.now() - (estado.dias - 1) * 864e5;
+  else ini = L.length ? Math.min.apply(null, L.map(function (l) { return new Date(l.creado).getTime(); })) : Date.now();
+  var dias = [], idx = {}, hoy = fmtDiaClave.format(new Date());
+  for (var t = ini; ; t += 864e5) {
+    var k = fmtDiaClave.format(new Date(t));
+    if (k > hoy) break;
+    if (idx[k] !== undefined) continue;
+    var d = { clave: k, total: 0, prop: 0, ag: 0 };
+    ORIGENES.forEach(function (o) { d[o.k] = 0; });
+    idx[k] = dias.length; dias.push(d);
+  }
+  L.forEach(function (l) {
+    var i = idx[fmtDiaClave.format(new Date(l.creado))];
+    if (i === undefined) return;
+    var d = dias[i]; d.total++; d[origen(l)]++;
+    if (nivel(l) >= 3) d.prop++;
+    if (nivel(l) >= 4) d.ag++;
+  });
+  return dias;
+}
+
+function graficaDiaria(L) {
+  var dias = porDia(L), W = 640, H = 220, izq = 28, abajo = 34, arriba = 8;
+  var max = Math.max(1, Math.max.apply(null, dias.map(function (d) { return d.total; })));
+  var paso = Math.max(1, Math.ceil(max / 4)), tope = paso * 4;
+  var ancho = (W - izq) / Math.max(1, dias.length), bar = Math.max(2, Math.min(18, ancho - 2));
+  var y = function (v) { return arriba + (H - arriba - abajo) * (1 - v / tope); };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Conversaciones por día y origen">';
+  for (var g = 0; g <= 4; g++) {
+    s += '<line x1="' + izq + '" x2="' + W + '" y1="' + y(g * paso) + '" y2="' + y(g * paso) + '" stroke="#ECEEEB"/>';
+    s += '<text x="' + (izq - 6) + '" y="' + (y(g * paso) + 3.5) + '" text-anchor="end">' + g * paso + '</text>';
+  }
+  var cadaEtq = Math.max(1, Math.ceil(dias.length / 8));
+  dias.forEach(function (d, i) {
+    var x = izq + i * ancho + (ancho - bar) / 2, base = H - abajo;
+    ORIGENES.forEach(function (o) {
+      if (!d[o.k]) return;
+      var alto = (H - arriba - abajo) * d[o.k] / tope;
+      s += '<rect x="' + x + '" y="' + (base - alto) + '" width="' + bar + '" height="' + Math.max(1, alto - 1.5) + '" rx="' + Math.min(3, bar / 3) + '" style="fill:' + o.c + '"/>';
+      base -= alto;
+    });
+    if (d.prop) s += '<circle cx="' + (x + bar / 2) + '" cy="' + (H - abajo + 9) + '" r="3.2" fill="#15171C"/>';
+    if (i % cadaEtq === 0) s += '<text x="' + (x + bar / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + d.clave.slice(8) + '/' + d.clave.slice(5, 7) + '</text>';
+    var tip = fmtCorta.format(new Date(d.clave + 'T12:00:00')) + ': ' + d.total + ' conversaciones' + ORIGENES.filter(function (o) { return d[o.k]; }).map(function (o) { return '\n' + o.n + ': ' + d[o.k]; }).join('') + (d.prop ? '\nPropuestas: ' + d.prop : '');
+    s += '<rect x="' + (izq + i * ancho) + '" y="0" width="' + ancho + '" height="' + H + '" fill="transparent" data-tip="' + esc(tip) + '"/>';
+  });
+  return s + '</svg>';
+}
+
+function embudo(L) {
+  var v = FASES.map(function (f, i) { return cuenta(L, i); }), max = Math.max(1, v[0]);
+  return '<div class="embudo">' + FASES.map(function (f, i) {
+    var cambio = '', w = v[i] ? Math.max(3, v[i] * 100 / max) : 0, dentro = w > 30;
+    if (i && v[i - 1]) { var c = Math.round((v[i] - v[i - 1]) * 1000 / v[i - 1]) / 10; cambio = '<em class="' + (c < 0 ? 'baja' : 'sube') + '">' + (c > 0 ? '+' : '') + String(c).replace('.', ',') + ' %</em>'; }
+    return '<div class="fase"><span class="num">' + i + '</span><span>' + f + '</span><div class="pista"><div class="relleno" style="width:' + w + '%"></div>' +
+      '<span class="dato' + (dentro ? ' dentro' : '') + '" style="left:' + (dentro ? '10px' : 'calc(' + w + '% + 8px)') + '">' + v[i] + cambio + '</span></div></div>';
+  }).join('') + '</div>';
+}
+
+function mapaHoras(L) {
+  var m = DIAS.map(function () { return new Array(24).fill(0); });
+  L.forEach(function (l) { var x = diaHora(l.creado); m[x.dia][x.hora]++; });
+  var max = 0, pico = null;
+  m.forEach(function (f, d) { f.forEach(function (v, h) { if (v > max) { max = v; pico = [d, h]; } }); });
+  var h = '<p class="nota">' + (pico ? 'Más conversaciones: ' + DIAS[pico[0]].toLowerCase() + ' de ' + pico[1] + ' a ' + (pico[1] + 1) + ' h, hora de Madrid.' : 'Primer mensaje de cada lead, por día y hora de Madrid.') + '</p><div class="mapa" role="img" aria-label="Conversaciones por día y hora"><span></span>';
+  for (var x = 0; x < 24; x++) h += '<span class="h">' + (x % 6 === 0 || x === 23 ? x : '') + '</span>';
+  m.forEach(function (f, d) {
+    h += '<span>' + DIAS[d].charAt(0) + '</span>';
+    f.forEach(function (v, hr) {
+      var c = v ? RAMPA[Math.min(5, 1 + Math.floor((v - 1) * 5 / Math.max(1, max)))] : '';
+      h += '<span class="c"' + (c ? ' style="background:' + c + '"' : '') + ' data-tip="' + DIAS[d] + ' de ' + hr + ' a ' + (hr + 1) + ' h: ' + v + '"></span>';
+    });
+  });
+  return h + '</div><div class="escala">0 ' + RAMPA.map(function (c) { return '<span style="background:' + c + '"></span>'; }).join('') + ' ' + max + '</div>' +
+    (L.length < 20 ? '<p class="nota" style="margin:10px 0 0">Con menos de 20 conversaciones el mapa aún no dice mucho.</p>' : '');
+}
+
+/* ---------- Métricas: Por origen ---------- */
+function vistaOrigen() {
+  var L = enVentana(estado.datos.leads, 0), P = enVentana(estado.datos.leads, 1);
+  var n = L.length, r = pct(cuenta(L, 1), n), rp = pct(cuenta(P, 1), P.length), p = pct(cuenta(L, 3), n), pp = pct(cuenta(P, 3), P.length);
+  var h = '<h1 class="titulo">Métricas</h1>' + pestanas('origen') + filtroRango();
+  h += '<div class="rejilla r-11">' +
+    '<section class="card"><h2>% de respuesta al setter</h2><p class="nota">Contestaron al menos una vez.</p><div class="kpi"><div class="n">' + fmtPct(r) + '</div><div class="s">' + cuenta(L, 1) + ' de ' + n + (estado.dias && P.length ? ', frente al ' + fmtPct(rp) + ' del periodo anterior' : '') + '</div>' + delta(r, rp, true, P.length) + '</div></section>' +
+    '<section class="card"><h2>% de propuestas</h2><p class="nota">Conversaciones en las que se propuso videollamada.</p><div class="kpi"><div class="n">' + fmtPct(p) + '</div><div class="s">' + cuenta(L, 3) + ' propuestas' + (estado.dias && P.length ? ', frente al ' + fmtPct(pp) + ' del periodo anterior' : '') + '</div>' + delta(p, pp, true, P.length) + '</div></section></div>';
+  h += '<section class="card"><h2>Resultados por origen</h2><p class="nota">De dónde vienen las conversaciones que acaban en videollamada.</p><div class="desplazable"><table class="tabla"><thead><tr><th>Origen</th><th>Conversaciones</th><th>% respuesta</th><th>Propuestas</th><th>% propuesta</th><th>Aceptadas</th></tr></thead><tbody>' +
+    ORIGENES.map(function (o) {
+      var X = L.filter(function (l) { return origen(l) === o.k; }), m = X.length;
+      return '<tr><td><i class="punto" style="background:' + o.c + '"></i>' + o.n + '</td><td class="fuerte">' + m + '</td><td>' + fmtPct(pct(cuenta(X, 1), m)) + '</td><td>' + cuenta(X, 3) + '</td><td>' + fmtPct(pct(cuenta(X, 3), m)) + '</td><td>' + cuenta(X, 4) + '</td></tr>';
+    }).join('') + '</tbody></table></div></section>';
+  return h;
+}
+
+/* ---------- Métricas: Activadores ---------- */
+function filasActivadores(L) {
+  var grupos = {};
+  (estado.datos.activadores || []).forEach(function (a) { grupos[a.palabra] = { nombre: a.palabra, reel: a.reel, activo: a.activo, L: [] }; });
+  L.forEach(function (l) {
+    var k = l.palabra || (origen(l) === 'dm' ? 'DM directo' : origen(l) === 'hi' ? 'Respuesta a historia' : 'Sin activador');
+    if (!grupos[k]) grupos[k] = { nombre: k, reel: l.reel, activo: true, L: [], sinPalabra: !l.palabra };
+    grupos[k].L.push(l);
+  });
+  return Object.keys(grupos).map(function (k) { var g = grupos[k]; g.n = g.L.length; g.resp = cuenta(g.L, 1); g.prop = cuenta(g.L, 3); g.ag = cuenta(g.L, 4); return g; });
+}
+function vistaActivadores() {
+  var L = enVentana(estado.datos.leads, 0), filas = filasActivadores(L);
+  var clave = { propuestas: function (g) { return g.prop * 10000 + g.n; }, activaciones: function (g) { return g.n; }, respuesta: function (g) { return pct(g.resp, g.n); }, conversion: function (g) { return pct(g.prop, g.n); } }[estado.orden];
+  filas.sort(function (a, b) { return clave(b) - clave(a); });
+  var mejor = filas.filter(function (g) { return g.n >= 3; }).sort(function (a, b) { return pct(b.prop, b.n) - pct(a.prop, a.n); })[0];
+  var h = '<h1 class="titulo">Métricas</h1>' + pestanas('activadores') + filtroRango();
+  h += '<section class="card"><div class="cab"><div><h2>Comparativa por activador</h2><p class="nota">Cada palabra clave con su reel, y lo que entra sin palabra.</p></div>' +
+    '<label class="ordenar">Ordenar por <select class="selector" id="orden">' +
+    [['propuestas', 'Propuestas'], ['activaciones', 'Activaciones'], ['respuesta', '% respuesta'], ['conversion', '% propuesta']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === estado.orden ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>';
+  h += filas.map(function (g) {
+    return '<div class="activador"><div class="top"><div><h3>' + esc(g.nombre) + (g === mejor && g.prop ? '<span class="chip mejor">Mejor</span>' : '') + (g.activo ? '' : '<span class="chip">Pausado</span>') + '</h3><div class="reel">' + esc(g.reel || (g.sinPalabra ? 'Sin palabra clave' : '')) + '</div></div>' +
+      '<div class="tot"><b>' + g.n + '</b><small>activaciones</small></div></div>' +
+      metrica('Respondieron', g.resp, g.n, true) + metrica('Propuestas', g.prop, g.n) + metrica('Aceptadas', g.ag, g.n) + '</div>';
+  }).join('') + (filas.length ? '' : '<p class="vacio">Sin activadores todavía.</p>') + '</section>';
+  return h;
+}
+function metrica(nombre, v, n, suave) {
+  return '<div class="metrica"><span>' + nombre + '</span><div class="pista"><div class="relleno' + (suave ? ' suave' : '') + '" style="width:' + pct(v, n) + '%"></div></div><span class="v">' + v + '<small>' + Math.round(pct(v, n)) + ' %</small></span></div>';
+}
+
+/* ---------- Métricas: Perfiles ---------- */
+function barras(pares, vacio) {
+  var max = pares.length ? pares[0][1] : 0;
+  return '<ul class="barras">' + (pares.length ? pares.map(function (p) { return '<li><span>' + esc(mayus(p[0])) + '</span><div class="pista"><div class="relleno" style="width:' + (max ? p[1] * 100 / max : 0) + '%"></div></div><span class="n">' + p[1] + '</span></li>'; }).join('') : '<li class="vacio" style="display:block">' + (vacio || 'Sin datos en este periodo.') + '</li>') + '</ul>';
+}
+function contar(lista, f) {
+  var m = {};
+  lista.forEach(function (x) { var k = f(x); m[k] = (m[k] || 0) + 1; });
+  return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+}
+function vistaPerfiles() {
+  var L = enVentana(estado.datos.leads, 0), D = L.filter(function (l) { return l.etapa === 'descartado'; });
+  return '<h1 class="titulo">Métricas</h1>' + pestanas('perfiles') + filtroRango() +
+    '<div class="rejilla r-11"><section class="card"><h2>A qué se dedican</h2><p class="nota">Lo que el setter saca en la conversación.</p>' + barras(contar(L, function (l) { return l.perfil; })) + '</section>' +
+    '<section class="card"><h2>Cómo trabajan</h2><p class="nota">Online, presencial o mixto.</p>' + barras(contar(L, function (l) { return l.trabaja; })) + '</section></div>' +
+    '<div class="rejilla r-11"><section class="card"><h2>Cualificados</h2><p class="nota">Si encajan con el servicio.</p>' + barras(contar(L, function (l) { return l.cualificado === 'si' ? 'sí' : l.cualificado; })) + '</section>' +
+    '<section class="card"><h2>Motivos de descarte</h2><p class="nota">Por qué el setter cerró sin proponer videollamada.</p>' + barras(contar(D, function (l) { return l.motivo_descarte || 'sin motivo apuntado'; }), 'Ningún descarte en este periodo.') + '</section></div>';
+}
+
+/* ---------- Contactos ---------- */
+function vistaContactos() {
+  var q = estado.buscaC.toLowerCase();
+  var lista = estado.datos.leads.filter(function (l) { return !q || (l.usuario + ' ' + l.perfil + ' ' + (l.palabra || '')).toLowerCase().indexOf(q) >= 0; })
+    .sort(function (a, b) { return a.creado < b.creado ? 1 : -1; });
+  return '<h1 class="titulo">Contactos</h1><p class="sub-titulo">' + estado.datos.leads.length + ' personas han hablado con el setter.</p>' +
+    '<div class="filtros"><input class="buscar" id="buscar-c" type="search" placeholder="Buscar por usuario, perfil o palabra" value="' + esc(estado.buscaC) + '" aria-label="Buscar contactos"></div>' +
+    '<section class="card"><div class="desplazable"><table class="tabla izq"><thead><tr><th>Usuario</th><th>Etapa</th><th class="ocultar-movil">Se dedica a</th><th class="ocultar-movil">Trabaja</th><th class="ocultar-movil">Origen</th><th class="ocultar-movil">Cualificado</th><th>Primer contacto</th></tr></thead><tbody>' +
+    lista.map(function (l) {
+      var o = datoOrigen(l);
+      return '<tr class="clic" data-ir="#/conversaciones/' + esc(l.id) + '" tabindex="0"><td class="fuerte">@' + esc(l.usuario) + '</td><td>' + etapa(l.etapa) + '</td><td class="ocultar-movil">' + esc(mayus(l.perfil)) + '</td><td class="ocultar-movil">' + esc(mayus(l.trabaja)) + '</td>' +
+        '<td class="ocultar-movil"><i class="punto" style="background:' + o.c + '"></i>' + esc(l.palabra || o.n) + '</td><td class="ocultar-movil">' + (l.cualificado === 'si' ? 'Sí' : mayus(l.cualificado)) + '</td><td>' + fmtCorta.format(new Date(l.creado)) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' + (lista.length ? '' : '<p class="vacio">Ningún contacto coincide.</p>') + '</section>';
+}
+
+/* ---------- Conversaciones ---------- */
+var FILTROS_CONV = [
+  ['todas', 'Todas', function () { return true; }],
+  ['espera', 'Te esperan', function (l) { return l.etapa === 'pasado a Jorge'; }],
+  ['curso', 'En curso', function (l) { return ['nuevo', 'conversando', 'dolor detectado'].indexOf(l.etapa) >= 0; }],
+  ['video', 'Videollamada', function (l) { return l.etapa.indexOf('videollamada') === 0; }],
+  ['desc', 'Descartadas', function (l) { return l.etapa === 'descartado'; }]
+];
+function vistaConversaciones(id) {
+  var f = FILTROS_CONV.filter(function (x) { return x[0] === estado.filtroConv; })[0] || FILTROS_CONV[0];
+  var q = estado.busca.toLowerCase();
+  var lista = estado.datos.leads.filter(function (l) { return f[2](l) && (!q || l.usuario.toLowerCase().indexOf(q) >= 0); })
+    .sort(function (a, b) { return (a.ultimo_mensaje || a.actualizado) < (b.ultimo_mensaje || b.actualizado) ? 1 : -1; });
+  var sel = id && estado.datos.leads.filter(function (l) { return l.id === id; })[0];
+  var h = '<h1 class="titulo">Conversaciones</h1><div class="bandeja' + (sel ? ' con-detalle' : '') + '"><div class="lista"><div class="arriba">' +
+    '<input class="buscar" id="buscar" type="search" placeholder="Buscar usuario" value="' + esc(estado.busca) + '" aria-label="Buscar conversación">' +
+    '<div class="chips">' + FILTROS_CONV.map(function (x) { var c = estado.datos.leads.filter(x[2]).length; return '<button data-filtro="' + x[0] + '" aria-pressed="' + (x === f) + '">' + x[1] + ' ' + c + '</button>'; }).join('') + '</div></div><div class="items">' +
+    (lista.length ? lista.map(function (l) {
+      return '<button class="item" data-ir="#/conversaciones/' + esc(l.id) + '"' + (sel === l ? ' aria-current="true"' : '') + '><div class="f1"><b>@' + esc(l.usuario) + '</b><small>' + hace(l.ultimo_mensaje || l.actualizado) + '</small></div><div class="f2"><span>' + esc(l.palabra || mayus(l.perfil)) + '</span>' + etapa(l.etapa) + '</div></button>';
+    }).join('') : '<p class="vacio centro">Ninguna conversación aquí.</p>') + '</div></div><div class="detalle">';
+  if (!sel) return h + '<p class="vacio centro">Elige una conversación para ver los mensajes.</p></div></div>';
+  var datos = [['Etapa', sel.etapa], ['Palabra clave', sel.palabra], ['Reel', sel.reel], ['Se dedica a', mayus(sel.perfil)], ['Trabaja', mayus(sel.trabaja)], ['Mensajes a la semana', sel.mensajes_semana], ['Lo que le pasa', sel.dolor], ['Motivo del descarte', sel.motivo_descarte], ['Recurso enviado', sel.recurso ? 'Sí' : 'No'], ['Seguimiento enviado', sel.seguimiento ? 'Sí' : 'No'], ['Primer contacto', fmtFecha.format(new Date(sel.creado))]]
+    .filter(function (p) { return p[1]; });
+  h += '<div class="cab-conv"><div><button class="boton volver" data-ir="#/conversaciones" style="margin-bottom:6px">Volver</button><h3>@' + esc(sel.usuario) + '</h3><p>' + esc(sel.palabra ? 'Llegó por ' + sel.palabra : 'Llegó por ' + datoOrigen(sel).n.toLowerCase()) + '</p></div>' + etapa(sel.etapa) + '</div>' +
+    '<div class="cuerpo-conv"><div class="chat" id="chat"><p class="vacio centro">Cargando mensajes</p></div><dl class="ficha">' + datos.map(function (p) { return '<dt>' + p[0] + '</dt><dd>' + esc(p[1]) + '</dd>'; }).join('') + '</dl></div></div></div>';
+  setTimeout(function () { pintarChat(sel); }, 0);
+  return h;
+}
+function pintarChat(l) {
+  cargarConversacion(l).then(function (c) {
+    var chat = $('chat'); if (!chat || location.hash.indexOf(l.id) < 0) return;
+    var ms = (c && c.mensajes) || [];
+    chat.innerHTML = ms.length ? ms.map(function (m) {
+      var autor = m.quien === 'lead' ? '@' + l.usuario : m.quien === 'jorge' ? 'Tú' : 'Setter';
+      return '<div class="burbuja ' + m.quien + '">' + esc(m.texto) + '<small>' + autor + ', ' + fmtFecha.format(new Date(m.at)) + '</small></div>';
+    }).join('') : '<p class="vacio centro">Esta conversación no tiene mensajes guardados.</p>';
+    chat.scrollTop = chat.scrollHeight;
+  }).catch(function () {
+    var chat = $('chat'); if (chat) chat.innerHTML = '<p class="vacio centro">No se han podido cargar los mensajes. Vuelve a abrir la conversación en un momento.</p>';
+  });
+}
+
+/* ---------- Mi trabajo ---------- */
+function vistaTrabajo() {
+  var d = estado.datos, porConv = {};
+  d.avisos.forEach(function (a) { if (a.conversacion && (!porConv[a.conversacion] || porConv[a.conversacion].at < a.at)) porConv[a.conversacion] = a; });
+  var esp = esperan().map(function (l) { var a = l.conversacion && porConv[l.conversacion]; return { l: l, t: a ? a.texto : (l.dolor || 'Te ha pasado la conversación.'), at: a ? a.at : l.actualizado }; })
+    .sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  var acept = d.leads.filter(function (l) { return l.etapa === 'videollamada aceptada' && Date.now() - new Date(l.actualizado) < 14 * 864e5; }).sort(function (a, b) { return a.actualizado < b.actualizado ? 1 : -1; });
+  var sinResp = d.leads.filter(function (l) { return l.etapa === 'videollamada propuesta' && Date.now() - new Date(l.actualizado) > 864e5; });
+  function tarea(l, texto, at) { return '<a class="tarea" href="#/conversaciones/' + esc(l.id) + '"><span class="quien">@' + esc(l.usuario) + '</span><span class="texto">' + esc(texto) + '</span><span class="cuando">' + hace(at) + '</span></a>'; }
+  return '<h1 class="titulo">Mi trabajo</h1><p class="sub-titulo">Lo que el setter no puede cerrar solo.</p>' +
+    '<section class="card' + (esp.length ? ' espera' : '') + '"><h2>Te esperan, ' + esp.length + '</h2><p class="nota">Conversaciones que te ha pasado. Mientras no contestes, al lead solo le dice que le escribes en un rato.</p>' +
+    (esp.length ? esp.map(function (x) { return tarea(x.l, x.t, x.at); }).join('') : '<p class="vacio">Nadie te espera ahora mismo.</p>') + '</section>' +
+    '<section class="card"><h2>Videollamadas por confirmar, ' + acept.length + '</h2><p class="nota">Han dicho que sí en los últimos 14 días y han dado días y franja. Confírmales hueco.</p>' +
+    (acept.length ? acept.map(function (l) { return tarea(l, mayus(l.perfil) + (l.dolor ? '. ' + l.dolor : ''), l.actualizado); }).join('') : '<p class="vacio">Ninguna pendiente.</p>') + '</section>' +
+    '<section class="card"><h2>Propuestas sin respuesta, ' + sinResp.length + '</h2><p class="nota">Se les propuso videollamada hace más de un día y no han contestado.</p>' +
+    (sinResp.length ? sinResp.map(function (l) { return tarea(l, mayus(l.perfil) + (l.seguimiento ? '. Ya tiene el seguimiento de las 20 h' : ''), l.actualizado); }).join('') : '<p class="vacio">Ninguna.</p>') + '</section>';
+}
+
+/* ---------- Configuración ---------- */
+function vistaCerebro() {
+  var a = estado.datos.agente;
+  if (!a) return '<h1 class="titulo">Cerebro</h1><section class="card"><p class="vacio">No se ha podido leer el agente.</p></section>';
+  return '<h1 class="titulo">Cerebro</h1><p class="sub-titulo">Cómo piensa y escribe el setter. Se cambia desde Claude; aquí solo se consulta.</p>' +
+    '<section class="card"><dl class="datos-ag"><div><dt>Nombre</dt><dd>' + esc(a.nombre) + '</dd></div><div><dt>Papel</dt><dd>' + esc(a.rol) + '</dd></div><div><dt>Modelo</dt><dd>' + esc(mayus(String(a.modelo || '').replace('claude-', '').replace(/-/g, ' '))) + '</dd></div><div><dt>Estado</dt><dd>' +
+    (a.activo ? '<span class="estado-pill on">Activo</span>' : '<span class="estado-pill off">Sin canal conectado</span>') + '</dd></div></dl>' + (a.descripcion ? '<p class="cita">' + esc(a.descripcion) + '</p>' : '') + '</section>' +
+    '<section class="card"><h2>Instrucciones</h2><p class="nota">El guion completo con el que contesta.</p><div class="instrucciones">' + esc(a.instrucciones) + '</div></section>';
+}
+function vistaInstagram() {
+  var c = estado.datos.canales || [];
+  return '<h1 class="titulo">Instagram</h1><p class="sub-titulo">La cuenta por la que habla el setter.</p><section class="card">' +
+    (c.length ? '<table class="tabla izq"><thead><tr><th>Canal</th><th>Cuenta</th><th>Estado</th></tr></thead><tbody>' + c.map(function (x) { return '<tr><td>' + esc(mayus(x.tipo)) + '</td><td>' + esc(x.cuenta) + '</td><td><span class="estado-pill on">' + esc(mayus(x.estado)) + '</span></td></tr>'; }).join('') + '</tbody></table>'
+      : '<div class="cab"><div><h2>@jorge.rodriguezf</h2><p class="nota" style="margin-bottom:0">Todavía sin conectar. Antes hay que desenganchar GHL y ManyChat, porque Meta solo deja contestar a una app por conversación.</p></div><span class="estado-pill off">Sin conectar</span></div>') + '</section>';
+}
+function vistaActivadoresConfig() {
+  var A = estado.datos.activadores || [], L = estado.datos.leads;
+  return '<h1 class="titulo">Activadores</h1><p class="sub-titulo">Palabras clave que, comentadas en un reel o escritas por DM, arrancan la conversación.</p><section class="card"><div class="desplazable"><table class="tabla izq"><thead><tr><th>Palabra</th><th>Reel</th><th class="ocultar-movil">Para</th><th class="ocultar-movil">Recurso</th><th>Estado</th><th>Conversaciones</th></tr></thead><tbody>' +
+    A.map(function (a) {
+      return '<tr><td class="fuerte">' + esc(a.palabra) + '</td><td>' + esc(a.reel) + '</td><td class="ocultar-movil">' + esc(mayus(a.publico)) + '</td><td class="ocultar-movil">' + esc(a.recurso) + '</td><td>' + (a.activo ? '<span class="estado-pill on">Activo</span>' : '<span class="estado-pill">Pausado</span>') + '</td><td>' + L.filter(function (l) { return l.palabra === a.palabra; }).length + '</td></tr>';
+    }).join('') + '</tbody></table></div>' + (A.length ? '' : '<p class="vacio">Sin activadores.</p>') + '</section>';
+}
+function vistaSeguimientos() {
+  var S = estado.datos.automatizaciones || [], env = estado.datos.leads.filter(function (l) { return l.seguimiento; }).length;
+  return '<h1 class="titulo">Seguimientos</h1><p class="sub-titulo">Lo que el setter hace solo, sin que nadie le escriba.</p>' +
+    '<section class="card"><div class="cab"><div><h2>Seguimientos enviados</h2><p class="nota" style="margin-bottom:0">Un único mensaje a quien deja de contestar, entre 20 y 23 h después, dentro de la ventana de 24 h de Instagram.</p></div><div class="total-dist"><b>' + env + '</b><small>en total</small></div></div></section>' +
+    '<section class="card"><h2>Automatizaciones</h2><p class="nota">En SignalCore.</p><div class="desplazable"><table class="tabla izq"><thead><tr><th>Nombre</th><th>Cuándo</th><th>Estado</th><th class="ocultar-movil">Próxima vez</th></tr></thead><tbody>' +
+    S.map(function (a) { return '<tr><td><span class="fuerte">' + esc(a.titulo) + '</span><span class="sub">' + esc(a.resumen) + '</span></td><td>' + esc(a.cuando) + '</td><td>' + (a.on ? '<span class="estado-pill on">Encendida</span>' : '<span class="estado-pill">Apagada</span>') + '</td><td class="ocultar-movil">' + (a.proxima ? fmtFecha.format(new Date(a.proxima)) : 'Al llegar un mensaje') + '</td></tr>'; }).join('') +
+    '</tbody></table></div></section>';
+}
+function vistaRecursos() {
+  var A = estado.datos.activadores || [];
+  return '<h1 class="titulo">Recursos</h1><p class="sub-titulo">Lo que el setter entrega con cada palabra clave.</p><div class="recursos">' +
+    A.map(function (a) {
+      return '<section class="card"><div class="cab"><h2>' + esc(a.recurso) + '</h2><span class="chip">' + esc(a.palabra) + '</span></div><p class="nota" style="margin:6px 0 0">' + esc(a.resumen || '') + '</p><p class="cita">' + esc(a.mensaje || '') + '</p>' +
+        (a.enlace && a.enlace !== '#' ? '<a class="boton" href="' + esc(a.enlace) + '" target="_blank" rel="noopener">Abrir recurso</a>' : '') + '</section>';
+    }).join('') + '</div>' + (A.length ? '' : '<p class="vacio">Sin recursos.</p>');
+}
+function vistaAjustes() {
+  return '<h1 class="titulo">Ajustes</h1><section class="card"><dl class="datos-ag"><div><dt>Cuenta</dt><dd>@jorge.rodriguezf</dd></div><div><dt>Datos</dt><dd>' + (modo === 'demo' ? 'De ejemplo' : modo === 'archivo' ? 'Archivo local' : 'SignalCore, en directo') + '</dd></div><div><dt>Se actualiza</dt><dd>Cada minuto</dd></div><div><dt>Última vez</dt><dd>' + (estado.actualizado ? fmtFecha.format(new Date(estado.actualizado)) : '') + '</dd></div></dl></section>' +
+    '<section class="card" style="display:flex;gap:10px;flex-wrap:wrap"><button class="boton" id="actualizar">Actualizar ahora</button>' +
+    (modo === 'demo' ? '<button class="boton" id="a-reales">Ver datos reales</button>' : '<button class="boton" id="a-ejemplo">Ver con datos de ejemplo</button>') +
+    (modo === 'vivo' ? '<button class="boton" id="salir">Cerrar sesión en este navegador</button>' : '') + '</section>';
+}
+
+/* ---------- Router ---------- */
+function pintar() {
+  if (!estado.datos) return;
+  var partes = (location.hash || '#/metricas').slice(2).split('/');
+  var seccion = partes[0] || 'metricas', h;
+  if (seccion === 'metricas') h = ({ origen: vistaOrigen, activadores: vistaActivadores, perfiles: vistaPerfiles }[partes[1]] || vistaGeneral)();
+  else if (seccion === 'contactos') h = vistaContactos();
+  else if (seccion === 'conversaciones') h = vistaConversaciones(partes[1]);
+  else if (seccion === 'trabajo') h = vistaTrabajo();
+  else if (seccion === 'cerebro') h = vistaCerebro();
+  else if (seccion === 'instagram') h = vistaInstagram();
+  else if (seccion === 'activadores') h = vistaActivadoresConfig();
+  else if (seccion === 'seguimientos') h = vistaSeguimientos();
+  else if (seccion === 'recursos') h = vistaRecursos();
+  else if (seccion === 'ajustes') h = vistaAjustes();
+  else { seccion = 'metricas'; h = vistaGeneral(); }
+  var act = document.activeElement, foco = act && act.tagName === 'INPUT' && act.id, pos = foco && act.selectionStart;
+  $('vista').innerHTML = h;
+  if (foco && $(foco)) { $(foco).focus(); try { $(foco).setSelectionRange(pos, pos); } catch (e) {} }
+  Array.prototype.forEach.call(document.querySelectorAll('.menu nav a'), function (a) {
+    if (a.getAttribute('href') === '#/' + seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  var n = esperan().length;
+  [$('cuantos-conv'), $('cuantos-trabajo')].forEach(function (b) { b.hidden = !n; b.textContent = n; });
+  document.title = (n ? '(' + n + ') ' : '') + 'Setter de Instagram';
+}
+
+/* ---------- Datos ---------- */
+function pedir(extra) {
+  var url = ENDPOINT + (ENDPOINT.indexOf('?') >= 0 ? '&' : '?') + 'clave=' + encodeURIComponent(guardado.get('setter_clave') || '') + (extra || '');
+  return fetch(url, { cache: 'no-store' }).then(function (r) {
+    if (r.status === 401 || r.status === 403) throw new Error('clave');
+    if (!r.ok) throw new Error('red');
+    return r.json();
+  });
+}
+function cargar() {
+  if (modo === 'demo') return Promise.resolve(estado.datos && estado.datos._demo ? estado.datos : generarEjemplo());
+  if (modo === 'archivo') return fetch(params.get('datos'), { cache: 'no-store' }).then(function (r) { return r.json(); });
+  return pedir();
+}
+function cargarConversacion(l) {
+  if (modo === 'demo') return Promise.resolve({ mensajes: l._mensajes || [] });
+  if (!l.conversacion) return Promise.resolve({ mensajes: [] });
+  var marca = l.ultimo_mensaje || l.actualizado;
+  if (cacheConv[l.conversacion] && cacheConv[l.conversacion].at === marca) return Promise.resolve(cacheConv[l.conversacion].c);
+  var p = modo === 'archivo' ? fetch('conversacion_' + l.conversacion + '.json').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }) : pedir('&conversacion=' + encodeURIComponent(l.conversacion));
+  return p.then(function (c) { cacheConv[l.conversacion] = { at: marca, c: c }; return c; });
+}
+function refrescar() {
+  return cargar().then(function (d) {
+    var primera = !estado.datos;
+    estado.datos = d; estado.actualizado = new Date().toISOString();
+    $('acceso').hidden = true; $('app').hidden = false;
+    // Al refrescar en segundo plano no se repinta una conversación abierta (perdería el scroll del chat).
+    if (primera || location.hash.indexOf('#/conversaciones/') !== 0) pintar();
+  }).catch(function (e) {
+    if (e.message === 'clave') { guardado.del('setter_clave'); estado.datos = null; mostrarAcceso('La clave no es correcta.'); return; }
+    if (!estado.datos) mostrarAcceso('No se ha podido conectar con los datos. Revisa la conexión y vuelve a entrar.');
+  });
+}
+function mostrarAcceso(msg) {
+  $('app').hidden = true; $('acceso').hidden = false;
+  $('error-acceso').textContent = msg || '';
+  $('clave').focus();
+}
+
+/* ---------- Datos de ejemplo (para enseñar el panel con volumen) ---------- */
+function generarEjemplo() {
+  var semilla = 11;
+  function azar() { semilla = (semilla * 16807) % 2147483647; return (semilla - 1) / 2147483646; }
+  function uno(lista) { return lista[Math.floor(azar() * lista.length)]; }
+  function pesos(pares) { var t = 0, r = azar(); pares.forEach(function (p) { t += p[1]; }); r *= t; for (var i = 0; i < pares.length; i++) { r -= pares[i][1]; if (r <= 0) return pares[i][0]; } return pares[0][0]; }
+  var activadores = [
+    { palabra: 'ENTRENA', reel: '4 cosas con Claude (entrenadores)', publico: 'entrenador', recurso: 'Guía de seguimiento online con Claude', enlace: '#', mensaje: 'Aquí la tienes. Cómo montar con Claude la página de cada cliente, la revisión dictada, el check-in semanal y la biblioteca de ejercicios, paso a paso', resumen: 'Guía en PDF para llevar el seguimiento online de clientes con Claude.', activo: true },
+    { palabra: 'READAPTA', reel: '4 cosas con Claude (readaptadores)', publico: 'readaptador', recurso: 'Guía de seguimiento online con Claude', enlace: '#', mensaje: 'Aquí la tienes, pensada para llevar readaptaciones online', resumen: 'La misma guía, con ejemplos de readaptación.', activo: true },
+    { palabra: 'PAUTA', reel: '4 cosas con Claude (fisios online)', publico: 'fisio online', recurso: 'Guía de seguimiento online con Claude', enlace: '#', mensaje: 'Aquí la tienes, con el ejemplo de pautas de ejercicios', resumen: 'La misma guía, con ejemplos para fisios online.', activo: true },
+    { palabra: 'DMS', reel: 'Lo que pierdes por no contestar a tiempo', publico: 'entrenador', recurso: 'Plantilla de respuestas rápidas', enlace: '#', mensaje: 'Aquí tienes la plantilla', resumen: 'Plantilla con las respuestas a las preguntas que más se repiten.', activo: false }
+  ];
+  var mgs = [[0, 6], [1, 3], [2, 2], [3, 1.2], [-1, 2.2], [-2, 1.2]];
+  var nombres = ['coach.dani', 'alba.fit', 'readapta.marcos', 'lucia.entrena', 'fisio.pablo', 'sergio.pt', 'nerea.move', 'javi.strength', 'irene.readapta', 'mario.online', 'carla.coach', 'hugo.fisio', 'paula.fuerza', 'adrian.run', 'marta.pilates', 'dario.pt', 'elena.salud', 'raul.entreno', 'sara.mobility', 'victor.lift', 'ana.entrena', 'pedro.coach', 'laura.fisio', 'diego.fuerza'];
+  var dolores = ['Le entran unos 40 mensajes a la semana y la mitad se quedan sin contestar', 'Contesta de noche después de entrenar y pierde a los que escriben por la mañana', 'Los anuncios traen mucha gente y no da abasto con los DMs', 'Hace llamadas de venta con gente que no está preparada', 'Tiene ManyChat pero solo manda el enlace y no filtra'];
+  var horas = [[8, 1], [9, 2], [10, 2], [11, 2], [12, 3], [13, 4], [14, 3], [15, 2], [16, 2], [17, 3], [18, 4], [19, 5], [20, 6], [21, 7], [22, 7], [23, 3], [0, 1]];
+  var leads = [], avisos = [];
+  for (var i = 0; i < 230; i++) {
+    var m = pesos(mgs), a = m >= 0 ? activadores[m] : null;
+    var dd = Math.floor(Math.pow(azar(), 1.25) * 95);
+    var t = new Date(Date.now() - dd * 864e5);
+    t = new Date(t.getTime() + (pesos(horas) - diaHora(t.toISOString()).hora) * 36e5 + Math.floor(azar() * 60) * 6e4);
+    if (t > Date.now()) t = new Date(Date.now() - (i + 1) * 6e5);
+    var nv = pesos(m === -2 ? [[0, 14], [1, 8], [2, 4], [3, 2], [4, 1]] : [[0, 9], [1, 9], [2, 7], [3, 4], [4, 4]]);
+    var paciente = azar() < .07, et = ORDEN[nv], s = azar();
+    if (paciente || (nv === 1 && s < .3)) et = 'descartado';
+    else if (nv >= 1 && nv <= 2 && s > .45 && dd <= 3) et = 'pasado a Jorge';
+    var perfil = paciente ? 'paciente' : nv >= 1 ? (a ? a.publico : uno(['entrenador', 'readaptador', 'fisio online', 'otra profesion'])) : 'sin saber';
+    var act = new Date(Math.min(Date.now(), t.getTime() + (nv + 1) * 36e5 * azar() * 6));
+    var l = {
+      id: 'ej_' + i, usuario: nombres[i % nombres.length] + (i >= nombres.length ? '_' + Math.floor(i / nombres.length) : ''), conversacion: 'ej_v' + i,
+      via: a ? pesos([['comentario', 9], ['dm', 1]]) : m === -1 ? 'dm' : 'historia', palabra: a ? a.palabra : null, reel: a ? a.reel : null, etapa: et,
+      cualificado: nv >= 3 ? 'si' : et === 'descartado' ? 'no' : 'pendiente', perfil: perfil, trabaja: nv >= 1 ? pesos([['online', 6], ['mixto', 2], ['presencial', 1]]) : 'sin saber',
+      mensajes_semana: nv >= 2 ? 'unos ' + (15 + Math.floor(azar() * 50)) : null, dolor: nv >= 2 && !paciente ? uno(dolores) : null,
+      motivo_descarte: et === 'descartado' ? (paciente ? 'Es paciente, no profesional' : pesos([['Le entran pocos mensajes', 3], ['Solo trabaja presencial', 2], ['No quiere videollamada', 1]])) : null,
+      recurso: !!a && (nv >= 1 || azar() < .7), seguimiento: nv <= 3 && azar() < .3, creado: t.toISOString(), actualizado: act.toISOString(), ultimo_mensaje: act.toISOString()
+    };
+    l._mensajes = [
+      { quien: 'lead', texto: a ? '[Comentario en el reel «' + a.reel + '»: ' + a.palabra + ']' : 'Hola, vi tu reel de los DMs', at: l.creado },
+      { quien: 'setter', texto: 'Hola, gracias por escribir\nAntes de pasarte la guía, a qué te dedicas tú?', at: l.creado }
+    ];
+    if (nv >= 1) l._mensajes.push({ quien: 'lead', texto: 'Soy ' + perfil + ', trabajo sobre todo ' + l.trabaja, at: l.creado }, { quien: 'setter', texto: 'Genial, aquí la tienes\nY cuántos mensajes te entran a la semana más o menos?', at: l.creado });
+    if (nv >= 2) l._mensajes.push({ quien: 'lead', texto: l.mensajes_semana + '. ' + l.dolor, at: l.actualizado });
+    if (nv >= 3) l._mensajes.push({ quien: 'setter', texto: 'Eso tiene arreglo. Si quieres lo vemos en una videollamada de 20 minutos con tu caso\nQué días y franja te van mejor?', at: l.actualizado });
+    if (nv >= 4) l._mensajes.push({ quien: 'lead', texto: 'Jueves por la tarde', at: l.actualizado }, { quien: 'setter', texto: 'Perfecto, lo miro y te confirmo hueco', at: l.actualizado });
+    if (et === 'pasado a Jorge') {
+      l._mensajes.push({ quien: 'lead', texto: 'Pero cuánto cuesta más o menos?', at: l.actualizado }, { quien: 'setter', texto: 'Dame un rato y te digo', at: l.actualizado });
+      avisos.push({ id: 'ej_a' + i, tipo: 'notice', conversacion: l.conversacion, usuario: l.usuario, texto: '@' + l.usuario + ' (' + perfil + ', llegó por ' + (l.palabra || 'DM') + ') ' + uno(['pregunta el precio antes de la videollamada', 'quiere saber si funciona con su CRM', 'pide hablar contigo directamente']) + '. Se le ha dicho que le escribes en un rato.', at: l.actualizado, leido: false });
+    }
+    leads.push(l);
+  }
+  return {
+    _demo: true, generado_at: new Date().toISOString(), leads: leads, avisos: avisos, activadores: activadores,
+    agente: { nombre: 'Setter IG Jorge', rol: 'Setter de Instagram de @jorge.rodriguezf', descripcion: 'Atiende los DMs y comentarios con palabra clave, entrega el recurso, cualifica, hace un seguimiento y te pasa a quien acepta la videollamada.', modelo: 'claude-haiku-5-5', activo: true, instrucciones: 'Ejemplo. En el panel real aquí aparecen las instrucciones completas del setter: cómo escribe, cómo empieza con cada palabra clave, cómo lleva la conversación, cuándo propone la videollamada y cuándo te avisa.' },
+    automatizaciones: [
+      { titulo: 'Seguimiento a las 20 h', resumen: 'Un solo mensaje a quien deja de contestar, dentro de la ventana de 24 h de Instagram', on: true, cuando: 'Cada hora, minuto 17', proxima: new Date(Date.now() + 36e5).toISOString() },
+      { titulo: 'Registrar último mensaje del lead', resumen: 'Guarda la hora de cada mensaje que entra en la fila del lead', on: true, cuando: 'Con cada mensaje del lead', proxima: null }
+    ],
+    canales: [{ tipo: 'instagram', cuenta: '@jorge.rodriguezf', estado: 'conectado' }]
+  };
+}
+
+/* ---------- Eventos ---------- */
+window.addEventListener('hashchange', function () { document.body.classList.remove('menu-abierto'); pintar(); if (location.hash.indexOf('#/conversaciones') !== 0) window.scrollTo(0, 0); });
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'rango') { estado.dias = Number(e.target.value); guardado.set('setter_dias', estado.dias); pintar(); }
+  if (e.target.id === 'orden') { estado.orden = e.target.value; pintar(); }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'buscar') { estado.busca = e.target.value; pintar(); }
+  if (e.target.id === 'buscar-c') { estado.buscaC = e.target.value; pintar(); }
+});
+document.addEventListener('click', function (e) {
+  var ir = e.target.closest('[data-ir]');
+  if (ir) { location.hash = ir.dataset.ir; return; }
+  var f = e.target.closest('[data-filtro]');
+  if (f) { estado.filtroConv = f.dataset.filtro; pintar(); return; }
+  if (e.target.closest('#exportar')) exportar();
+  if (e.target.closest('#actualizar')) refrescar();
+  if (e.target.closest('#a-ejemplo')) location.search = '?demo';
+  if (e.target.closest('#a-reales')) location.search = '';
+  if (e.target.closest('#salir')) { guardado.del('setter_clave'); estado.datos = null; mostrarAcceso(); }
+  if (e.target.closest('#abrir-menu')) document.body.classList.toggle('menu-abierto');
+  else if (document.body.classList.contains('menu-abierto') && !e.target.closest('.menu')) document.body.classList.remove('menu-abierto');
+});
+document.addEventListener('keydown', function (e) {
+  var tr = e.target.closest && e.target.closest('tr[data-ir]');
+  if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = tr.dataset.ir; }
+  if (e.key === 'Escape') document.body.classList.remove('menu-abierto');
+});
+function exportar() {
+  var dias = porDia(enVentana(estado.datos.leads, 0)).filter(function (d) { return d.total; });
+  var filas = [['Fecha', 'Total'].concat(ORIGENES.map(function (o) { return o.n; })).concat(['Propuestas', 'Aceptadas'])]
+    .concat(dias.map(function (d) { return [d.clave, d.total].concat(ORIGENES.map(function (o) { return d[o.k]; })).concat([d.prop, d.ag]); }));
+  var csv = '﻿' + filas.map(function (f) { return f.join(';'); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'setter_detalle_por_dia.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+var tip = $('tip');
+document.addEventListener('mousemove', function (e) {
+  var t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.getAttribute('data-tip');
+  tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.min(e.clientY + 16, window.innerHeight - tip.offsetHeight - 8) + 'px';
+  tip.style.opacity = 1;
+});
+$('form-acceso').addEventListener('submit', function (e) {
+  e.preventDefault();
+  guardado.set('setter_clave', $('clave').value.trim());
+  $('error-acceso').textContent = '';
+  refrescar();
+});
+$('ver-ejemplo').addEventListener('click', function () { location.search = '?demo'; });
+
+if (modo === 'vivo' && !guardado.get('setter_clave')) mostrarAcceso();
+else refrescar();
+setInterval(function () { if (modo !== 'demo' && !document.hidden && estado.datos) refrescar(); }, REFRESCO_MS);
+</script>
+</body>
+</html>
