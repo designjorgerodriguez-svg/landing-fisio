@@ -28,7 +28,7 @@ a{color:var(--acento-hondo)}
 svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* Estructura */
-.app{display:grid;grid-template-columns:var(--menu) 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:var(--menu) minmax(0,1fr);min-height:100vh}
 .menu{background:var(--papel);border-right:1px solid var(--linea);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 12px;overflow-y:auto}
 .menu .logo{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;font-weight:600;font-size:15px}
 .menu .logo span.m{width:30px;height:30px;border-radius:9px;background:var(--acento);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
@@ -70,7 +70,7 @@ h1.titulo{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
 /* KPI */
 .periodo{font-size:12.5px;color:var(--gris);display:flex;align-items:center;gap:7px;margin-bottom:12px}
 .periodo i{width:7px;height:7px;border-radius:50%;background:var(--acento);display:inline-block}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
 .kpi .n{font-size:42px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .kpi .l{color:#3A3F47;font-size:14px}
 .kpi .s{color:var(--gris);font-size:12.5px}
